@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 출석 체크 UI 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;--brand-mid:#7C72EE;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g600:#4F4D4A;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1915;
+  --s-bg:#F0FDF4;--s-txt:#15803D;--s-bdr:#86EFAC;--s-ico:#22C55E;
+  --o-bg:#FFF7ED;--o-txt:#9A3412;--o-bdr:#FED7AA;--o-ico:#F97316;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-2xl:28px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --shadow-md:0 4px 16px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.06);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+
+/* ─── 커버 ─── */
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,197,94,.18) 0%,transparent 65%);
+  top:-120px;right:-80px;pointer-events:none;}
+.cover::after{content:'';position:absolute;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,79,232,.14) 0%,transparent 65%);
+  bottom:-40px;left:80px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#86EFAC;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;line-height:1.7;}
+.cover-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap;}
+.cstat{border-left:2px solid rgba(255,255,255,.1);padding-left:14px;}
+.cstat-num{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.cstat-num.a{color:#86EFAC;}.cstat-num.b{color:#A78BFA;}.cstat-num.c{color:#FCD34D;}.cstat-num.d{color:#93C5FD;}
+.cstat-lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.v{background:rgba(134,239,172,.1);border-color:rgba(134,239,172,.3);color:#86EFAC;}
+
+/* ─── 레이아웃 ─── */
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* ─── 원칙 ─── */
+.principle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:20px;}
+.principle-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);padding:16px;box-shadow:var(--shadow);}
+.p-num{font-size:26px;font-weight:800;color:var(--brand-light);letter-spacing:-.03em;line-height:1;margin-bottom:8px;}
+.p-title{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:3px;}
+.p-desc{font-size:12px;color:var(--g500);line-height:1.6;}
+.p-desc code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* ─── GNB 모형 ─── */
+.gnb-mock{
+  height:48px;background:var(--g900);
+  display:flex;align-items:center;padding:0 16px;gap:8px;
+  border-radius:var(--r-md) var(--r-md) 0 0;
+}
+.gnb-logo{font-size:12px;font-weight:800;color:rgba(255,255,255,.9);}
+.gnb-logo em{color:var(--brand-mid);font-style:normal;}
+.gnb-spacer{flex:1;}
+.gnb-icon-btn{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;position:relative;
+}
+.gnb-badge{
+  position:absolute;top:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:#EF4444;border:1.5px solid var(--g900);
+}
+.gnb-pt{
+  background:rgba(91,79,232,.25);border-radius:20px;
+  padding:3px 8px;font-size:11px;font-weight:700;color:var(--brand-mid);
+}
+
+/* ─── 출석 체크 컴포넌트 ─── */
+
+/* 옵션 A — GNB 아이콘 */
+.atck-gnb-icon{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(34,197,94,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;position:relative;border:1.5px solid rgba(34,197,94,.4);
+}
+.atck-gnb-icon .red-dot{
+  position:absolute;top:-2px;right:-2px;
+  width:8px;height:8px;border-radius:50%;
+  background:#EF4444;border:1.5px solid var(--g900);
+}
+.atck-gnb-icon .done-ring{
+  position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid var(--s-ico);
+}
+
+/* 옵션 B — 슬림 배너 */
+.atck-banner{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;
+  font-size:13px;
+}
+.atck-banner.todo{background:linear-gradient(90deg,rgba(34,197,94,.12) 0%,rgba(34,197,94,.04) 100%);}
+.atck-banner.done{background:rgba(255,255,255,.04);}
+.atck-banner-icon{font-size:18px;flex-shrink:0;}
+.atck-banner-text{flex:1;}
+.atck-banner-title{font-weight:700;color:var(--g900);}
+.atck-banner-title.done{color:var(--g500);}
+.atck-banner-sub{font-size:11px;color:var(--g500);margin-top:1px;}
+.atck-banner-btn{
+  background:var(--s-ico);color:var(--white);
+  border:none;border-radius:var(--r-sm);
+  padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  flex-shrink:0;
+}
+.atck-banner-btn.done{background:transparent;color:var(--g400);font-size:12px;}
+.atck-banner-close{font-size:13px;color:var(--g400);margin-left:4px;cursor:pointer;flex-shrink:0;}
+
+/* 옵션 C — 이벤트 카드 */
+.atck-card{
+  background:var(--white);border-radius:var(--r-lg);
+  border:.5px solid var(--g100);box-shadow:var(--shadow);
+  padding:14px 16px;margin:0 16px;
+}
+.atck-card-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.atck-card-icon{font-size:22px;}
+.atck-card-title{font-size:14px;font-weight:700;color:var(--g900);}
+.atck-card-sub{font-size:12px;color:var(--g500);margin-top:1px;}
+.atck-card-btn{
+  margin-left:auto;background:var(--brand);color:var(--white);
+  border:none;border-radius:var(--r-sm);
+  padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;
+}
+
+/* 30일 캘린더 */
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:4px;
+}
+.cal-day{
+  width:100%;aspect-ratio:1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;
+}
+.cal-done{background:var(--brand);color:#fff;}
+.cal-today{background:var(--s-ico);color:#fff;position:relative;}
+.cal-todo{background:var(--g100);color:var(--g400);}
+.cal-milestone{background:var(--o-ico);color:#fff;}
+.cal-streak{
+  height:2px;background:linear-gradient(90deg,var(--brand),var(--s-ico));
+  border-radius:1px;margin-top:4px;
+}
+
+/* 상태 카드 */
+.state-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+.state-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);overflow:hidden;box-shadow:var(--shadow);}
+.state-card-header{padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.state-card-header.todo{background:var(--o-bg);color:var(--o-txt);}
+.state-card-header.done{background:var(--s-bg);color:var(--s-txt);}
+.state-card-body{padding:14px;}
+
+/* 보상 타임라인 */
+.reward-line{display:flex;align-items:center;gap:0;margin-top:20px;overflow-x:auto;padding-bottom:4px;}
+.reward-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:56px;}
+.reward-circle{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+}
+.rc-done{background:var(--brand);color:#fff;}
+.rc-today{background:var(--s-ico);color:#fff;box-shadow:0 0 0 3px rgba(34,197,94,.25);}
+.rc-special{background:var(--o-ico);color:#fff;}
+.rc-todo{background:var(--g100);color:var(--g500);}
+.reward-day{font-size:9px;color:var(--g400);font-weight:500;}
+.reward-pt{font-size:9px;color:var(--brand);font-weight:700;}
+.reward-connector{height:2px;flex:1;min-width:12px;flex-shrink:0;}
+.rc-line-done{background:var(--brand);}
+.rc-line-todo{background:var(--g200);}
+
+/* 스펙 박스 */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:72px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* 플로우 테이블 */
+.flow-table-wrap{overflow-x:auto;margin-top:14px;}
+.flow-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.flow-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:9px 13px;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+.flow-table td{padding:9px 13px;border-bottom:.5px solid var(--g100);color:var(--g700);vertical-align:middle;line-height:1.5;}
+.flow-table tr:last-child td{border-bottom:none;}
+.flow-table tr:hover td{background:var(--g50);}
+
+/* 옵션 비교 테이블 */
+.option-compare-wrap{overflow-x:auto;margin-top:16px;}
+.option-compare{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.option-compare th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.option-compare td{padding:10px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);vertical-align:top;line-height:1.55;}
+.option-compare tr:last-child td{border-bottom:none;}
+.opt-rec{background:#FFF7ED;} /* 권장 행 */
+.rec-tag{font-size:10px;font-weight:700;background:var(--o-ico);color:#fff;padding:1px 6px;border-radius:3px;margin-left:6px;}
+.adv{color:var(--s-txt);font-size:12px;}.dis{color:var(--r-txt,#B91C1C);font-size:12px;}
+
+/* 코드 */
+.code-block{background:#0D1117;border-radius:var(--r-lg);padding:20px 22px;overflow-x:auto;margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.9;color:#E6EDF3;}
+.cg{color:#8B949E;}.cp{color:#79C0FF;}.cv{color:#A5D6FF;}.cs{color:#A8DA8D;}.ck{color:#FF7B72;}.cf{color:#D2A8FF;}
+
+/* 체크리스트 */
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p0{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FEF2F2;color:#B91C1C;}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+
+/* 푸터 */
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}
+</style>
+</head>
+<body>
+
+<!-- 커버 -->
+<div class="cover">
+  <div class="cover-eye">Playtoon Consumer Web · UI Specification · v1.0</div>
+  <div class="cover-title">출석 체크 <em>UI</em><br>명세서</div>
+  <div class="cover-desc">매일 접속해 출석 체크를 누르면 PT 포인트를 지급하는 리텐션 기능의 배치 옵션 비교·확정·상태 정의·보상 구조·구현 규칙을 완전 정의합니다.</div>
+  <div class="cover-stats">
+    <div class="cstat"><div class="cstat-num a">3</div><div class="cstat-lbl">배치 옵션</div></div>
+    <div class="cstat"><div class="cstat-num b">2</div><div class="cstat-lbl">표시 상태</div></div>
+    <div class="cstat"><div class="cstat-num c">5</div><div class="cstat-lbl">보상 마일스톤</div></div>
+    <div class="cstat"><div class="cstat-num d">30</div><div class="cstat-lbl">연속 출석 최대</div></div>
+  </div>
+  <div class="cover-chips">
+    <span class="cchip v">GAP-09 구현 명세</span>
+    <span class="cchip">홈 화면 리텐션 기능</span>
+    <span class="cchip">배치 옵션 A·B·C 비교 + 확정</span>
+    <span class="cchip">Consumer Web v1.0 · 2026.05</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- Ch.01 설계 원칙 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 01</div>
+  <div class="ch-title">설계 원칙</div>
+  <div class="ch-desc">출석 체크는 매일 앱을 열 이유를 만드는 리텐션 장치입니다. 사용자가 귀찮아하지 않도록 최소한의 탭으로 완료되어야 합니다.</div>
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="p-num">01</div>
+      <div class="p-title">1탭으로 완료</div>
+      <div class="p-desc">출석 체크는 버튼 1번으로 끝납니다. 별도 확인, 페이지 이동, 추가 액션을 요구하지 않습니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">02</div>
+      <div class="p-title">완료 후 사라짐</div>
+      <div class="p-desc">당일 출석 완료 시 CTA는 즉시 완료 상태로 전환됩니다. 이미 한 행동을 반복 요구하지 않습니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">03</div>
+      <div class="p-title">연속 출석 가시화</div>
+      <div class="p-desc">몇 일 연속인지 항상 표시합니다. 연속 기록을 끊지 않으려는 동기가 재방문을 만듭니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">04</div>
+      <div class="p-title">콘텐츠를 방해하지 않음</div>
+      <div class="p-desc">출석 체크 UI는 홈 콘텐츠 탐색을 방해해서는 안 됩니다. 모달이나 전면 팝업 방식은 금지합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">05</div>
+      <div class="p-title">보상을 명확하게</div>
+      <div class="p-desc">출석 시 얼마를 받는지, 다음 마일스톤까지 며칠 남았는지 눈에 보여야 합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">06</div>
+      <div class="p-title">하루 1회 제한</div>
+      <div class="p-desc">자정(00:00) 기준으로 초기화됩니다. 이중 지급 방지는 서버에서 처리하며 클라이언트는 상태만 반영합니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.02 배치 옵션 비교 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 02</div>
+  <div class="ch-title">배치 옵션 비교 — 3가지 방안</div>
+  <div class="ch-desc">출석 체크 UI를 홈 어디에 놓을지 3가지 방안을 시각적으로 비교합니다. 아래 비교표 이후 확정 안을 제시합니다.</div>
+
+  <!-- 옵션 3개 시각 비교 -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;">
+
+    <!-- 옵션 A: GNB 아이콘 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">옵션 A — GNB 아이콘</div>
+      <div style="background:var(--g800);border-radius:var(--r-xl);overflow:hidden;">
+        <div class="gnb-mock">
+          <div class="gnb-logo">PLAY<em>TOON</em></div>
+          <div class="gnb-spacer"></div>
+          <!-- 미출석: 빨간 dot -->
+          <div class="atck-gnb-icon">
+            🎯
+            <div class="red-dot"></div>
+          </div>
+          <div class="gnb-icon-btn">🔔</div>
+          <div class="gnb-pt">1,250P</div>
+        </div>
+        <div style="padding:12px 16px;">
+          <div style="background:rgba(255,255,255,.04);border-radius:var(--r-md);padding:10px;text-align:center;">
+            <div style="font-size:11px;color:rgba(255,255,255,.3);">홈 콘텐츠 영역</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);line-height:1.6;">
+        GNB 우측에 출석 아이콘 추가.<br>미출석: 빨간 dot 뱃지<br>완료: 초록 링 테두리
+      </div>
+    </div>
+
+    <!-- 옵션 B: 슬림 배너 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">옵션 B — 슬림 배너 <span style="font-size:10px;background:var(--o-ico);color:#fff;padding:1px 6px;border-radius:3px;font-weight:700;">권장</span></div>
+      <div style="background:var(--g800);border-radius:var(--r-xl);overflow:hidden;">
+        <div class="gnb-mock">
+          <div class="gnb-logo">PLAY<em>TOON</em></div>
+          <div class="gnb-spacer"></div>
+          <div class="gnb-icon-btn">🔔</div>
+          <div class="gnb-pt">1,250P</div>
+        </div>
+        <!-- 슬림 배너 미출석 -->
+        <div class="atck-banner todo">
+          <span class="atck-banner-icon">🎯</span>
+          <div class="atck-banner-text">
+            <div class="atck-banner-title">오늘 출석 체크하고 50PT 받기</div>
+            <div class="atck-banner-sub">7일 연속 출석 중 🔥</div>
+          </div>
+          <button class="atck-banner-btn">출석하기</button>
+          <span class="atck-banner-close">✕</span>
+        </div>
+        <div style="padding:10px 16px 12px;">
+          <div style="background:rgba(255,255,255,.04);border-radius:var(--r-md);padding:10px;text-align:center;">
+            <div style="font-size:11px;color:rgba(255,255,255,.3);">홈 콘텐츠 영역</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);line-height:1.6;">
+        GNB 바로 아래 슬림 배너.<br>출석 완료 시 자동 축소/숨김<br>✕로 수동 닫기 가능
+      </div>
+    </div>
+
+    <!-- 옵션 C: 이벤트 카드 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;">옵션 C — 이벤트 카드</div>
+      <div style="background:var(--g800);border-radius:var(--r-xl);overflow:hidden;">
+        <div class="gnb-mock">
+          <div class="gnb-logo">PLAY<em>TOON</em></div>
+          <div class="gnb-spacer"></div>
+          <div class="gnb-icon-btn">🔔</div>
+          <div class="gnb-pt">1,250P</div>
+        </div>
+        <div style="padding:10px 0 12px;">
+          <div class="atck-card">
+            <div class="atck-card-top">
+              <span class="atck-card-icon">🎯</span>
+              <div>
+                <div class="atck-card-title">매일 출석 체크</div>
+                <div class="atck-card-sub">오늘 출석하면 50PT 지급 · 7일 연속</div>
+              </div>
+              <button class="atck-card-btn">출석하기</button>
+            </div>
+            <!-- 미니 캘린더 -->
+            <div class="cal-grid">
+              <div class="cal-day cal-done">1</div><div class="cal-day cal-done">2</div>
+              <div class="cal-day cal-done">3</div><div class="cal-day cal-done">4</div>
+              <div class="cal-day cal-done">5</div><div class="cal-day cal-done">6</div>
+              <div class="cal-day cal-done">7</div><div class="cal-day cal-todo">8</div>
+              <div class="cal-day cal-todo">9</div><div class="cal-day cal-todo">10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);line-height:1.6;">
+        홈 상단 독립 카드 섹션.<br>미니 캘린더 포함<br>공간 차지가 가장 큼
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 옵션 비교 테이블 -->
+  <div class="option-compare-wrap">
+    <table class="option-compare">
+      <thead>
+        <tr>
+          <th style="width:80px">옵션</th>
+          <th>장점</th>
+          <th>단점</th>
+          <th style="width:80px">공간 차지</th>
+          <th style="width:80px">가시성</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A</strong><br><span style="font-size:11px;color:var(--g400);">GNB 아이콘</span></td>
+          <td class="adv">• 공간 0 추가<br>• 항상 접근 가능<br>• GNB 일관성 유지</td>
+          <td class="dis" style="color:#B91C1C;">• 가시성 낮음<br>• 신규 사용자 발견 어려움<br>• 아이콘 의미 불명확</td>
+          <td style="text-align:center;">없음</td>
+          <td style="text-align:center;">낮음</td>
+        </tr>
+        <tr class="opt-rec">
+          <td><strong>B</strong><span class="rec-tag">권장</span><br><span style="font-size:11px;color:var(--g400);">슬림 배너</span></td>
+          <td class="adv">• 높은 가시성<br>• 직접 CTA 포함<br>• 완료 시 자동 숨김<br>• 닫기로 최소화 가능</td>
+          <td class="dis" style="color:#B91C1C;">• 홈 상단 공간 36px 사용<br>• 완료 후 공간 재배치 필요</td>
+          <td style="text-align:center;">36px</td>
+          <td style="text-align:center;">높음</td>
+        </tr>
+        <tr>
+          <td><strong>C</strong><br><span style="font-size:11px;color:var(--g400);">이벤트 카드</span></td>
+          <td class="adv">• 정보량 많음<br>• 캘린더로 연속 가시화<br>• 브랜드감</td>
+          <td class="dis" style="color:#B91C1C;">• 공간 차지 큼 (약 120px)<br>• 완료 후 처리 복잡<br>• 홈 콘텐츠 하향 밀림</td>
+          <td style="text-align:center;">~120px</td>
+          <td style="text-align:center;">매우 높음</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:16px;padding:14px 16px;background:var(--o-bg);border:.5px solid var(--o-bdr);border-radius:var(--r-md);">
+    <div style="font-size:12.5px;color:var(--o-txt);line-height:1.7;">
+      <strong>확정: 옵션 B (슬림 배너)</strong><br>
+      가시성과 공간 효율의 균형이 가장 좋습니다. 미출석 시 GNB 아래 36px 슬림 배너로 표시하고, 출석 완료 시 즉시 완료 상태로 전환 후 3초 뒤 자동 축소합니다. 사용자가 수동으로 닫을 경우 당일 자정까지 복원하지 않습니다.
+    </div>
+  </div>
+</div>
+
+<!-- Ch.03 확정 안 — 상태 명세 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 03</div>
+  <div class="ch-title">확정 안 (옵션 B) — 2가지 상태 명세</div>
+
+  <div class="state-compare">
+    <!-- 미출석 상태 -->
+    <div class="state-card">
+      <div class="state-card-header todo">미출석 상태 (DEFAULT)</div>
+      <div class="state-card-body">
+        <div style="background:var(--g800);border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;">
+          <div class="atck-banner todo">
+            <span class="atck-banner-icon">🎯</span>
+            <div class="atck-banner-text">
+              <div class="atck-banner-title">오늘 출석 체크하고 50PT 받기</div>
+              <div class="atck-banner-sub">7일 연속 출석 중 🔥 · 내일까지 연속 유지</div>
+            </div>
+            <button class="atck-banner-btn">출석하기</button>
+            <span class="atck-banner-close">✕</span>
+          </div>
+        </div>
+        <div class="spec-block">
+          <div class="spec-block-title">구성 요소</div>
+          <div class="spec-row"><span class="sk">배경</span><span class="sv">green gradient, 12px→4% opacity</span></div>
+          <div class="spec-row"><span class="sk">아이콘</span><span class="sv">🎯 또는 ✅ 18px</span></div>
+          <div class="spec-row"><span class="sk">타이틀</span><span class="sv">「오늘 출석 체크하고 NPT 받기」</span></div>
+          <div class="spec-row"><span class="sk">서브</span><span class="sv">「N일 연속 출석 중 🔥」</span></div>
+          <div class="spec-row"><span class="sk">CTA 버튼</span><span class="sv">「출석하기」 green-500, 높이 32px</span></div>
+          <div class="spec-row"><span class="sk">닫기 버튼</span><span class="sv">✕ g400, 14px</span></div>
+          <div class="spec-row"><span class="sk">전체 높이</span><span class="sv">52px (패딩 포함 56px)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 완료 상태 -->
+    <div class="state-card">
+      <div class="state-card-header done">완료 상태 (DONE)</div>
+      <div class="state-card-body">
+        <div style="background:var(--g800);border-radius:var(--r-md);overflow:hidden;margin-bottom:14px;">
+          <div class="atck-banner done">
+            <span class="atck-banner-icon">✅</span>
+            <div class="atck-banner-text">
+              <div class="atck-banner-title done">오늘 출석 완료 · 50PT 적립</div>
+              <div class="atck-banner-sub">8일 연속 출석 🔥 · 내일 또 받아가세요</div>
+            </div>
+            <span class="atck-banner-btn done">완료 ✓</span>
+          </div>
+        </div>
+        <div class="spec-block">
+          <div class="spec-block-title">구성 요소</div>
+          <div class="spec-row"><span class="sk">배경</span><span class="sv">투명 (rgba(255,255,255,.04))</span></div>
+          <div class="spec-row"><span class="sk">아이콘</span><span class="sv">✅ 18px</span></div>
+          <div class="spec-row"><span class="sk">타이틀</span><span class="sv">「오늘 출석 완료 · NPT 적립」 g500</span></div>
+          <div class="spec-row"><span class="sk">서브</span><span class="sv">「N일 연속 출석 🔥 · 내일 또 받아가세요」</span></div>
+          <div class="spec-row"><span class="sk">CTA 버튼</span><span class="sv">「완료 ✓」 텍스트만, 비활성</span></div>
+          <div class="spec-row"><span class="sk">자동 숨김</span><span class="sv">완료 후 3,000ms 뒤 fadeOut 200ms</span></div>
+          <div class="spec-row"><span class="sk">숨김 후</span><span class="sv">당일 자정까지 배너 비표시</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전환 애니메이션 -->
+  <div class="spec-box mt20">
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">「출석하기」 탭 → 완료 전환</div>
+        <div class="spec-row"><span class="sk">버튼 반응</span><span class="sv">탭 즉시 스피너 표시 (API 호출 중)</span></div>
+        <div class="spec-row"><span class="sk">성공 시</span><span class="sv">배너 내용 cross-fade 180ms → 완료 상태</span></div>
+        <div class="spec-row"><span class="sk">PT 파티클</span><span class="sv">「+50PT 🎉」 텍스트 위로 float 후 소멸 (600ms)</span></div>
+        <div class="spec-row"><span class="sk">GNB 포인트</span><span class="sv">잔액 즉시 갱신</span></div>
+        <div class="spec-row"><span class="sk">토스트</span><span class="sv">「출석 완료! 50PT가 적립되었어요 🎉」</span></div>
+        <div class="spec-row"><span class="sk">자동 숨김</span><span class="sv">완료 상태 3초 표시 후 fadeOut</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">「✕」 닫기 탭</div>
+        <div class="spec-row"><span class="sk">동작</span><span class="sv">배너 즉시 fadeOut 200ms 후 숨김</span></div>
+        <div class="spec-row"><span class="sv">복원 없음</span><span class="sv">당일 자정까지 배너 재노출 안 함</span></div>
+        <div class="spec-row"><span class="sk">출석 상태</span><span class="sv">닫기 ≠ 출석 완료. 미출석 상태 유지</span></div>
+        <div class="spec-row"><span class="sk">다음 날</span><span class="sv">자정 지나면 미출석 상태로 배너 재표시</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">배너 노출 조건</div>
+        <div class="spec-row"><span class="sk">표시 조건</span><span class="sv">로그인 상태 + 당일 미출석 + 닫기 안 함</span></div>
+        <div class="spec-row"><span class="sk">비로그인</span><span class="sv">배너 미표시</span></div>
+        <div class="spec-row"><span class="sk">당일 완료</span><span class="sv">완료 후 3초 뒤 자동 숨김, 이후 미표시</span></div>
+        <div class="spec-row"><span class="sk">닫기 후</span><span class="sv">당일 자정까지 미표시</span></div>
+        <div class="spec-row"><span class="sk">초기화</span><span class="sv">자정(00:00) 기준 상태 리셋</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">연속 출석 표시 규칙</div>
+        <div class="spec-row"><span class="sk">1일째</span><span class="sv">연속 표시 없음 또는 「오늘부터 시작!」</span></div>
+        <div class="spec-row"><span class="sk">2~6일</span><span class="sv">「N일 연속 출석 중」</span></div>
+        <div class="spec-row"><span class="sk">7일 이상</span><span class="sv">「N일 연속 출석 중 🔥」</span></div>
+        <div class="spec-row"><span class="sk">최대 표시</span><span class="sv">30일까지 (이후 30+ 또는 리셋)</span></div>
+        <div class="spec-row"><span class="sk">중단 시</span><span class="sv">연속일 0 리셋, 뱃지·이모지 제거</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.04 보상 구조 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 04</div>
+  <div class="ch-title">보상 구조 & 마일스톤</div>
+  <div class="ch-desc">출석 체크는 기본 보상 + 연속 보너스 + 마일스톤 보상 3단계로 구성됩니다.</div>
+
+  <!-- 보상 타임라인 -->
+  <div style="background:var(--white);border-radius:var(--r-xl);border:.5px solid var(--g200);padding:24px;margin-top:20px;overflow-x:auto;">
+    <div style="font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px;">30일 출석 보상 타임라인</div>
+    <div class="reward-line">
+      <div class="reward-node">
+        <div class="reward-circle rc-done">1일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-done">2일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-done">3일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-done">4일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-done">5일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-done">6일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-done"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-today">7일</div>
+        <div class="reward-day">🔥 7일</div>
+        <div class="reward-pt">+200PT</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-todo">8일</div>
+        <div class="reward-day">일반</div>
+        <div class="reward-pt">50PT</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node" style="opacity:.5;">
+        <div class="reward-circle rc-todo">…</div>
+        <div class="reward-day"></div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-special">14일</div>
+        <div class="reward-day">🎁 14일</div>
+        <div class="reward-pt">+500PT</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node" style="opacity:.5;">
+        <div class="reward-circle rc-todo">…</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-special">21일</div>
+        <div class="reward-day">🎁 21일</div>
+        <div class="reward-pt">+500PT</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node" style="opacity:.5;">
+        <div class="reward-circle rc-todo">…</div>
+      </div>
+      <div class="reward-connector rc-line-todo"></div>
+      <div class="reward-node">
+        <div class="reward-circle rc-special">30일</div>
+        <div class="reward-day">🏆 30일</div>
+        <div class="reward-pt">+2,000PT</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--g600);">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--brand);"></div> 출석 완료
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--g600);">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--s-ico);"></div> 오늘 (현재 위치)
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--g600);">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--o-ico);"></div> 마일스톤 보상
+      </div>
+    </div>
+  </div>
+
+  <!-- 보상 스펙 테이블 -->
+  <div class="flow-table-wrap">
+    <table class="flow-table">
+      <thead><tr><th>마일스톤</th><th>보상 PT</th><th>누적 PT</th><th>배너 표시 변화</th><th>특이 사항</th></tr></thead>
+      <tbody>
+        <tr><td>매일 기본</td><td style="font-weight:700;color:var(--brand);">+50 PT</td><td>—</td><td>「오늘 출석 체크하고 50PT 받기」</td><td>로그인 후 매일 1회</td></tr>
+        <tr><td>7일 연속</td><td style="font-weight:700;color:var(--o-ico);">+200 PT</td><td>550 PT</td><td>타이틀에 「🔥 7일 달성! +200PT」 강조</td><td>배너에 골드 테두리 하이라이트</td></tr>
+        <tr><td>14일 연속</td><td style="font-weight:700;color:var(--o-ico);">+500 PT</td><td>1,200 PT</td><td>「🎁 14일 달성 보상 500PT」</td><td>마일스톤 토스트 별도 표시</td></tr>
+        <tr><td>21일 연속</td><td style="font-weight:700;color:var(--o-ico);">+500 PT</td><td>1,850 PT</td><td>「🎁 21일 달성 보상 500PT」</td><td>마일스톤 토스트 별도 표시</td></tr>
+        <tr><td>30일 연속</td><td style="font-weight:700;color:var(--o-ico);">+2,000 PT</td><td>3,650 PT</td><td>「🏆 30일 완주! +2,000PT」 전용 화면</td><td>30일 달성 전용 모달 표시 후 초기화</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 30일 달성 전용 모달 -->
+  <div style="margin-top:24px;">
+    <div style="font-size:13px;font-weight:700;color:var(--g700);margin-bottom:10px;">30일 달성 전용 완료 모달</div>
+    <div style="background:var(--g800);border-radius:var(--r-xl);padding:20px;max-width:320px;">
+      <div style="background:var(--white);border-radius:var(--r-2xl) var(--r-2xl) 0 0;padding:28px 20px 20px;text-align:center;">
+        <div style="width:4px;height:4px;border-radius:2px;background:var(--g200);margin:0 auto 16px;"></div>
+        <div style="font-size:36px;margin-bottom:12px;">🏆</div>
+        <div style="font-size:18px;font-weight:800;color:var(--g900);margin-bottom:6px;">30일 연속 출석 완주!</div>
+        <div style="font-size:13px;color:var(--g500);line-height:1.6;margin-bottom:16px;">대단해요! 30일을 한 번도 빠짐없이<br>출석했어요. 특별 보상을 받으세요.</div>
+        <div style="background:var(--o-bg);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;border:.5px solid var(--o-bdr);">
+          <div style="font-size:22px;font-weight:800;color:var(--o-ico);">+2,000 PT</div>
+          <div style="font-size:11px;color:var(--o-txt);margin-top:2px;">30일 완주 특별 보상</div>
+        </div>
+        <button style="width:100%;height:46px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-lg);font-size:14px;font-weight:700;cursor:pointer;">
+          받고 다시 시작하기
+        </button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--g500);margin-top:8px;line-height:1.6;">30일 달성 후 연속 일수는 0으로 초기화되고 다음 날부터 새로운 30일 사이클이 시작됩니다.</div>
+  </div>
+</div>
+
+<!-- Ch.05 구현 체크리스트 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 05</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[배치]</strong> 옵션 B 슬림 배너 — GNB 바로 아래, 전체 너비, 높이 56px</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[상태]</strong> 미출석 / 완료 2가지 상태, cross-fade 180ms 전환</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[API]</strong> 출석 체크 POST 엔드포인트, 이중 지급 방지 서버 처리</td><td>BE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[API]</strong> 오늘 출석 여부 + 연속일 + 다음 마일스톤까지 일수 응답 포함</td><td>BE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[애니]</strong> 완료 시 「+50PT 🎉」 float 파티클 애니메이션 600ms</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[자동숨김]</strong> 완료 상태 3,000ms 후 fadeOut 200ms, DOM 숨김</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">07</td><td><strong>[닫기]</strong> ✕ 탭 → 당일 sessionStorage 저장 → 재방문해도 미노출</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">08</td><td><strong>[연속]</strong> 연속일 N 표시, 7일 이상 🔥 이모지 추가</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">09</td><td><strong>[보상]</strong> 기본 50PT + 마일스톤(7·14·21·30일) 보너스 PT 서버 지급</td><td>BE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">10</td><td><strong>[마일스톤]</strong> 7일 달성 시 배너 골드 하이라이트 + 별도 토스트</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">11</td><td><strong>[30일]</strong> 30일 달성 전용 모달 — 2,000PT 지급 + 연속일 0 리셋</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">12</td><td><strong>[GNB]</strong> GNB 잔액 출석 완료 즉시 갱신</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">13</td><td><strong>[자정]</strong> 자정(00:00) 기준 상태 초기화 — polling 또는 SSE로 감지</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">14</td><td><strong>[비로그인]</strong> 비로그인 상태: 배너 미표시</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">Attendance Check UI Specification v1.0 · Consumer Web · GAP-09 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 이미지 로딩 에러 Fallback 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1815;
+  --e-bg:#FEF2F2;--e-txt:#B91C1C;--e-bdr:#FCA5A5;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,.15) 0%,transparent 65%);
+  top:-100px;right:-60px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#FED7AA;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;line-height:1.7;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.v{background:rgba(254,215,170,.1);border-color:rgba(254,215,170,.3);color:#FED7AA;}
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* 에러 fallback 컴포넌트 */
+.fallback-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:20px;}
+.fallback-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);overflow:hidden;box-shadow:var(--shadow);}
+.fb-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;background:var(--g50);color:var(--g500);border-bottom:.5px solid var(--g100);}
+
+/* 썸네일 에러 */
+.thumb-error{
+  background:var(--g100);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  font-size:10px;color:var(--g400);
+}
+.te-sm{width:56px;height:78px;border-radius:var(--r-sm);}
+.te-md{width:76px;height:108px;border-radius:var(--r-md);}
+.te-lg{width:120px;height:165px;border-radius:var(--r-md);}
+.te-icon{font-size:18px;opacity:.4;}
+
+/* 뷰어 이미지 에러 */
+.viewer-error-block{
+  width:100%;background:var(--g50);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;border:.5px dashed var(--g200);border-radius:var(--r-md);
+  padding:24px 16px;
+}
+.ve-icon{font-size:28px;opacity:.3;}
+.ve-text{font-size:12px;color:var(--g400);text-align:center;line-height:1.5;}
+.ve-retry{font-size:12px;font-weight:700;color:var(--brand);cursor:pointer;}
+
+/* 스펙 박스 */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:72px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+.context-table-wrap{overflow-x:auto;margin-top:16px;}
+.context-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.context-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.context-table td{padding:10px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;vertical-align:top;}
+.context-table tr:last-child td{border-bottom:none;}
+.context-table tr:hover td{background:var(--g50);}
+
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p0{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FEF2F2;color:#B91C1C;}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+.mt16{margin-top:16px;}.mt20{margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-eye">Playtoon · 전역 · UI Specification · v1.0</div>
+  <div class="cover-title">이미지 로딩<br><em>에러 Fallback</em> 명세서</div>
+  <div class="cover-desc">네트워크 오류·CDN 장애·잘못된 URL 등으로 이미지를 불러오지 못할 때 전역에서 공통으로 적용되는 Fallback UI를 컨텍스트별로 완전 정의합니다.</div>
+  <div class="cover-chips">
+    <span class="cchip v">GAP-28 구현 명세</span>
+    <span class="cchip">썸네일·커버·뷰어·작가 아바타 전역 적용</span>
+    <span class="cchip">Consumer Web v1.0 · 2026.05</span>
+  </div>
+</div>
+
+<div class="page">
+<div class="chapter">
+  <div class="ch-label">Chapter 01</div>
+  <div class="ch-title">컨텍스트별 Fallback 명세</div>
+  <div class="ch-desc">이미지가 등장하는 5개 컨텍스트마다 Fallback 형태가 다릅니다. 공통 원칙은 원래 이미지의 크기를 유지하고 레이아웃이 깨지지 않게 하는 것입니다.</div>
+
+  <div class="fallback-grid">
+    <div class="fallback-card">
+      <div class="fb-label">① 썸네일 — 소형 (56×78)</div>
+      <div style="padding:14px;display:flex;align-items:center;justify-content:center;">
+        <div class="thumb-error te-sm">
+          <span class="te-icon">🖼️</span>
+        </div>
+      </div>
+      <div style="padding:0 12px 12px;font-size:11.5px;color:var(--g500);line-height:1.5;">g100 배경 + 🖼️ 아이콘 중앙. 크기 고정 유지. 재시도 없음.</div>
+    </div>
+    <div class="fallback-card">
+      <div class="fb-label">② 썸네일 — 중형 (76×108)</div>
+      <div style="padding:14px;display:flex;align-items:center;justify-content:center;">
+        <div class="thumb-error te-md">
+          <span class="te-icon">🖼️</span>
+          <span style="font-size:9px;">이미지 없음</span>
+        </div>
+      </div>
+      <div style="padding:0 12px 12px;font-size:11.5px;color:var(--g500);line-height:1.5;">아이콘 + 「이미지 없음」 텍스트.</div>
+    </div>
+    <div class="fallback-card">
+      <div class="fb-label">③ 뷰어 내 컷 이미지</div>
+      <div style="padding:14px;">
+        <div class="viewer-error-block" style="height:120px;">
+          <span class="ve-icon">📷</span>
+          <span class="ve-text">이미지를 불러올 수 없어요</span>
+          <span class="ve-retry">다시 시도 ›</span>
+        </div>
+      </div>
+      <div style="padding:0 12px 12px;font-size:11.5px;color:var(--g500);line-height:1.5;">점선 border + 아이콘 + 텍스트 + 재시도 버튼. 원래 이미지 높이 추정값 유지.</div>
+    </div>
+    <div class="fallback-card">
+      <div class="fb-label">④ 작가 아바타</div>
+      <div style="padding:14px;display:flex;justify-content:center;">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--brand);">김</div>
+      </div>
+      <div style="padding:0 12px 12px;font-size:11.5px;color:var(--g500);line-height:1.5;">작가명 첫 글자 이니셜 + brand-light 배경. 아바타 크기 그대로.</div>
+    </div>
+    <div class="fallback-card">
+      <div class="fb-label">⑤ 작품 커버 (상세 헤더)</div>
+      <div style="padding:14px;display:flex;justify-content:center;">
+        <div style="width:80px;height:112px;border-radius:8px;background:linear-gradient(135deg,var(--g200) 0%,var(--g100) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+          <span style="font-size:22px;opacity:.3;">📚</span>
+          <span style="font-size:9px;color:var(--g400);">이미지 없음</span>
+        </div>
+      </div>
+      <div style="padding:0 12px 12px;font-size:11.5px;color:var(--g500);line-height:1.5;">그라디언트 배경 + 📚 아이콘. 커버 크기 고정.</div>
+    </div>
+  </div>
+
+  <div class="context-table-wrap">
+    <table class="context-table">
+      <thead><tr><th>컨텍스트</th><th>Fallback 형태</th><th>재시도 버튼</th><th>크기 유지 방법</th></tr></thead>
+      <tbody>
+        <tr><td>썸네일 소형/중형/대형</td><td>g100 배경 + 🖼️ 아이콘 중앙 배치</td><td>없음</td><td>width·height 고정값 유지</td></tr>
+        <tr><td>작품 커버 (상세 헤더)</td><td>그라디언트 + 📚 아이콘</td><td>없음</td><td>aspect-ratio 3:4 유지</td></tr>
+        <tr><td>뷰어 내 컷 이미지</td><td>점선 컨테이너 + 재시도 버튼</td><td>있음 (개별)</td><td>min-height: 200px, max-height: 추정</td></tr>
+        <tr><td>작가 아바타</td><td>이름 첫 글자 이니셜, brand-light 배경</td><td>없음</td><td>원형, 크기 그대로</td></tr>
+        <tr><td>공지사항 본문 이미지</td><td>에러 아이콘 + 「이미지를 불러올 수 없어요」</td><td>없음</td><td>min-height: 80px</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="chapter">
+  <div class="ch-label">Chapter 02</div>
+  <div class="ch-title">뷰어 이미지 에러 — 특수 처리</div>
+  <div class="ch-desc">뷰어 내 컷 이미지 에러는 가장 민감합니다. 독자가 콘텐츠를 읽는 중 에러가 발생하므로 재시도 기능이 반드시 필요합니다.</div>
+
+  <div class="spec-box mt16">
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">자동 재시도</div>
+        <div class="spec-row"><span class="sk">1차 재시도</span><span class="sv">오류 감지 즉시 자동 재시도</span></div>
+        <div class="spec-row"><span class="sk">2차 재시도</span><span class="sv">3초 후 자동 재시도</span></div>
+        <div class="spec-row"><span class="sk">2회 실패 후</span><span class="sv">Fallback UI 표시 + 수동 재시도 버튼</span></div>
+        <div class="spec-row"><span class="sk">수동 재시도</span><span class="sv">「다시 시도 ›」 탭 → 즉시 재요청</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">부분 에러 처리</div>
+        <div class="spec-row"><span class="sk">1개 컷 에러</span><span class="sv">해당 컷만 Fallback, 나머지 정상 표시</span></div>
+        <div class="spec-row"><span class="sk">다수 에러</span><span class="sv">3개 이상 시 토스트 1회 표시</span></div>
+        <div class="spec-row"><span class="sk">전체 에러</span><span class="sv">에러 페이지 대신 토스트 + 재시도 유도</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chapter">
+  <div class="ch-label">Chapter 03</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[공통]</strong> 모든 &lt;img&gt; onError 핸들러 — 컨텍스트별 Fallback 컴포넌트로 교체</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[공통]</strong> Fallback 시 width·height 유지 — 레이아웃 shift 방지</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[썸네일]</strong> g100 배경 + 🖼️ 아이콘 Fallback, 재시도 없음</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[아바타]</strong> 이름 첫 글자 이니셜 + brand-light 원형 Fallback</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[뷰어]</strong> 컷 이미지 에러 — 자동 2회 재시도 후 Fallback + 수동 재시도</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[뷰어]</strong> 3개 이상 에러 시 「일부 이미지를 불러오지 못했어요」 토스트 1회</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">이미지 로딩 에러 Fallback 명세서 v1.0 · 전역 · GAP-28 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 썸네일 Live 애니메이션 기술 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;--brand-mid:#7C72EE;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g600:#4F4D4A;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1815;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,79,232,.2) 0%,transparent 65%);
+  top:-100px;right:-60px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#A78BFA;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;line-height:1.7;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.v{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3);color:#C4B5FD;}
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* 썸네일 데모 */
+.thumb-demo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;}
+.thumb-demo-item{border-radius:var(--r-lg);overflow:hidden;background:var(--white);border:.5px solid var(--g100);box-shadow:var(--shadow);}
+.td-label{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;background:var(--g50);border-bottom:.5px solid var(--g100);}
+.td-thumb{
+  position:relative;
+  padding-bottom:140%;overflow:hidden;
+  background:linear-gradient(135deg,var(--g800) 0%,var(--g900) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;
+}
+/* 정적 썸네일 */
+.td-static .td-thumb{opacity:.8;}
+/* 살아있는 썸네일 — CSS 애니 시뮬레이션 */
+.td-live .td-thumb::after{
+  content:'▶ LIVE';position:absolute;bottom:6px;left:6px;
+  font-size:9px;font-weight:700;color:#fff;
+  background:rgba(91,79,232,.85);padding:2px 6px;border-radius:3px;
+  font-family:var(--mono);
+}
+.td-saving .td-thumb::after{
+  content:'🔇 절전';position:absolute;bottom:6px;left:6px;
+  font-size:9px;font-weight:700;color:#fff;
+  background:rgba(30,30,30,.75);padding:2px 6px;border-radius:3px;
+  font-family:var(--mono);
+}
+.td-small .td-thumb::after{
+  content:'X (소형)';position:absolute;bottom:6px;left:6px;
+  font-size:9px;font-weight:700;color:rgba(255,255,255,.5);
+  background:rgba(0,0,0,.5);padding:2px 6px;border-radius:3px;
+  font-family:var(--mono);
+}
+.td-desc{font-size:11px;color:var(--g500);padding:8px 10px;line-height:1.5;}
+
+/* 코드 블록 */
+.code-block{background:#0D1117;border-radius:var(--r-lg);padding:18px 20px;overflow-x:auto;margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.9;color:#E6EDF3;}
+.cg{color:#8B949E;}.cp{color:#79C0FF;}.cs{color:#A8DA8D;}.ck{color:#FF7B72;}.cv{color:#A5D6FF;}
+
+/* 스펙 박스 */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:84px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* 적용 범위 테이블 */
+.scope-table-wrap{overflow-x:auto;margin-top:14px;}
+.scope-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.scope-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:9px 13px;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+.scope-table td{padding:9px 13px;border-bottom:.5px solid var(--g100);color:var(--g700);vertical-align:middle;line-height:1.5;}
+.scope-table tr:last-child td{border-bottom:none;}
+.scope-table tr:hover td{background:var(--g50);}
+.badge-yes{font-size:10px;font-weight:700;background:#F0FDF4;color:#15803D;padding:2px 6px;border-radius:3px;}
+.badge-no{font-size:10px;font-weight:700;background:var(--g100);color:var(--g500);padding:2px 6px;border-radius:3px;}
+.badge-cond{font-size:10px;font-weight:700;background:#FFF7ED;color:#92400E;padding:2px 6px;border-radius:3px;}
+
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+.p2{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#EFF6FF;color:#1E40AF;}
+
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;}
+@media(max-width:680px){.two-col{grid-template-columns:1fr;}}
+.col-label{font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-eye">Playtoon · 홈/탐색 · 기술 명세 · v1.0</div>
+  <div class="cover-title">썸네일<br><em>Live 애니메이션</em> 기술 명세서</div>
+  <div class="cover-desc">홈 주요 섹션(히어로·이번 주 추천)에서 정적 커버 이미지 대신 Lottie 또는 짧은 Video 루프 기반 살아있는 썸네일을 적용하는 기술 규격을 정의합니다.</div>
+  <div class="cover-chips">
+    <span class="cchip v">GAP-31 · P2</span>
+    <span class="cchip">Lottie · Video Loop</span>
+    <span class="cchip">데이터 절약 모드 비활성</span>
+    <span class="cchip">히어로 섹션 · 이번 주 추천</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- Ch.01 개요 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 01</div>
+  <div class="ch-title">Live 애니메이션 개요</div>
+  <div class="ch-desc">카카오웹툰의 Live 2D 움직이는 썸네일처럼, 홈의 핵심 섹션에서 선정된 작품의 썸네일이 부드럽게 움직이며 시선을 끕니다. 모든 썸네일에 적용하는 것이 아니라 에디터가 지정한 일부 작품에만 적용합니다.</div>
+
+  <!-- 썸네일 상태 4종 시각화 -->
+  <div class="thumb-demo-grid">
+    <div class="thumb-demo-item">
+      <div class="td-label">기본 — 정적</div>
+      <div class="td-thumb td-static" style="height:140px;">📚</div>
+      <div class="td-desc">일반 작품. 정적 JPG/PNG 이미지.</div>
+    </div>
+    <div class="thumb-demo-item">
+      <div class="td-label">Live 애니메이션</div>
+      <div class="td-thumb td-live" style="height:140px;">✨📚</div>
+      <div class="td-desc">에디터 지정 작품. Lottie 또는 Video 루프 재생.</div>
+    </div>
+    <div class="thumb-demo-item">
+      <div class="td-label">데이터 절약 모드</div>
+      <div class="td-thumb td-saving" style="height:140px;">📚</div>
+      <div class="td-desc">사용자가 절약 모드 설정 시 정적 이미지 표시.</div>
+    </div>
+    <div class="thumb-demo-item">
+      <div class="td-label">소형 — 미적용</div>
+      <div class="td-thumb td-small" style="height:140px;">📚</div>
+      <div class="td-desc">에피소드 목록 등 소형 썸네일에는 적용 안 함.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.02 기술 규격 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 02</div>
+  <div class="ch-title">기술 규격</div>
+
+  <div class="spec-box mt16">
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">Lottie 방식</div>
+        <div class="spec-row"><span class="sk">파일 형식</span><span class="sv">.json (Lottie) 또는 .lottie (dotLottie)</span></div>
+        <div class="spec-row"><span class="sk">최대 파일 크기</span><span class="sv">150KB 이하</span></div>
+        <div class="spec-row"><span class="sk">프레임레이트</span><span class="sv">24fps 권장</span></div>
+        <div class="spec-row"><span class="sk">루프</span><span class="sv">무한 루프 (loop: true)</span></div>
+        <div class="spec-row"><span class="sk">라이브러리</span><span class="sv">lottie-web (경량 빌드)</span></div>
+        <div class="spec-row"><span class="sk">사용 사례</span><span class="sv">캐릭터 미세 움직임, 파티클 효과</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">Video Loop 방식</div>
+        <div class="spec-row"><span class="sk">파일 형식</span><span class="sv">.mp4 (H.264) + .webm (VP9) 동시 제공</span></div>
+        <div class="spec-row"><span class="sk">최대 파일 크기</span><span class="sv">500KB 이하</span></div>
+        <div class="spec-row"><span class="sk">해상도</span><span class="sv">300×420px (3:4 비율)</span></div>
+        <div class="spec-row"><span class="sk">길이</span><span class="sv">3~8초 루프</span></div>
+        <div class="spec-row"><span class="sk">오디오</span><span class="sv">없음 (muted)</span></div>
+        <div class="spec-row"><span class="sk">속성</span><span class="sv"><code>autoplay muted loop playsinline</code></span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">Fallback 정적 이미지</div>
+        <div class="spec-row"><span class="sk">항상 제공</span><span class="sv">Live 리소스와 동일 크기 JPG</span></div>
+        <div class="spec-row"><span class="sk">적용 조건</span><span class="sv">데이터 절약 모드 ON</span></div>
+        <div class="spec-row"><span class="sk">적용 조건</span><span class="sv">Lottie/Video 로드 실패</span></div>
+        <div class="spec-row"><span class="sk">적용 조건</span><span class="sv"><code>prefers-reduced-motion: reduce</code></span></div>
+        <div class="spec-row"><span class="sk">적용 조건</span><span class="sv">뷰포트 밖 썸네일 (Intersection Observer)</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">성능 제어</div>
+        <div class="spec-row"><span class="sk">지연 재생</span><span class="sv">Intersection Observer — 뷰포트 진입 시 재생 시작</span></div>
+        <div class="spec-row"><span class="sk">일시 정지</span><span class="sv">뷰포트 이탈 시 pause()</span></div>
+        <div class="spec-row"><span class="sk">동시 재생 제한</span><span class="sv">최대 3개 동시 재생</span></div>
+        <div class="spec-row"><span class="sk">배터리 절약</span><span class="sv"><code>navigator.getBattery()</code> 20% 이하 시 정지</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 핵심 구현 코드 패턴 -->
+  <div class="col-label mt20">핵심 구현 패턴 — Intersection Observer</div>
+  <div class="code-block">
+<span class="cg">// 뷰포트 진입 시 Live 썸네일 재생, 이탈 시 일시정지</span>
+<span class="ck">const</span> <span class="cv">observer</span> = <span class="ck">new</span> IntersectionObserver(
+  (entries) => {
+    entries.forEach(entry => {
+      <span class="ck">const</span> <span class="cv">media</span> = entry.target.querySelector(<span class="cs">'video, .lottie-player'</span>);
+      <span class="ck">if</span> (entry.isIntersecting) {
+        media?.play?.();            <span class="cg">// 진입 시 재생</span>
+      } <span class="ck">else</span> {
+        media?.pause?.();           <span class="cg">// 이탈 시 정지</span>
+      }
+    });
+  },
+  { threshold: <span class="cv">0.3</span> }          <span class="cg">// 30% 노출 시 트리거</span>
+);
+
+<span class="cg">// 데이터 절약 모드 감지</span>
+<span class="ck">if</span> (navigator.connection?.saveData) {
+  <span class="cv">showStaticFallback</span>();         <span class="cg">// Live 재생 안 함</span>
+}
+
+<span class="cg">// prefers-reduced-motion 감지</span>
+<span class="ck">const</span> <span class="cv">prefersReduced</span> = window.matchMedia(<span class="cs">'(prefers-reduced-motion: reduce)'</span>).matches;
+<span class="ck">if</span> (prefersReduced) <span class="cv">showStaticFallback</span>();
+  </div>
+</div>
+
+<!-- Ch.03 적용 범위 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 03</div>
+  <div class="ch-title">섹션별 적용 범위</div>
+
+  <div class="scope-table-wrap">
+    <table class="scope-table">
+      <thead><tr><th>섹션</th><th>썸네일 크기</th><th>Live 적용</th><th>최대 동시 재생</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>홈 히어로 배너</strong></td>
+          <td>전체 너비, 히어로형</td>
+          <td><span class="badge-yes">적용</span></td>
+          <td>1개 (현재 슬라이드)</td>
+          <td>Lottie 또는 Video 우선</td>
+        </tr>
+        <tr>
+          <td><strong>이번 주 추천 (홈)</strong></td>
+          <td>120×168px (3:4)</td>
+          <td><span class="badge-yes">적용</span></td>
+          <td>2개</td>
+          <td>에디터 지정 작품만</td>
+        </tr>
+        <tr>
+          <td>랭킹 섹션 (홈)</td>
+          <td>76×107px</td>
+          <td><span class="badge-no">미적용</span></td>
+          <td>—</td>
+          <td>소형 크기, 효과 미미</td>
+        </tr>
+        <tr>
+          <td>탐색/장르 목록</td>
+          <td>76×107px ~ 100×140px</td>
+          <td><span class="badge-cond">조건부</span></td>
+          <td>2개</td>
+          <td>P2 이후 검토</td>
+        </tr>
+        <tr>
+          <td>작품 상세 헤더 커버</td>
+          <td>전체 너비 헤더</td>
+          <td><span class="badge-cond">조건부</span></td>
+          <td>1개</td>
+          <td>P2 이후 검토</td>
+        </tr>
+        <tr>
+          <td>에피소드 목록 썸네일</td>
+          <td>56×78px</td>
+          <td><span class="badge-no">미적용</span></td>
+          <td>—</td>
+          <td>너무 작음</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Ch.04 CMS 어드민 연동 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 04</div>
+  <div class="ch-title">CMS 어드민 연동 규칙</div>
+  <div class="ch-desc">Live 애니메이션 리소스는 에디터(MD)가 어드민에서 작품 단위로 등록합니다. 개발자가 코드에서 직접 지정하지 않습니다.</div>
+
+  <div class="spec-box mt16">
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">어드민 업로드 필드</div>
+        <div class="spec-row"><span class="sk">Live 타입</span><span class="sv">Lottie / Video 선택 드롭다운</span></div>
+        <div class="spec-row"><span class="sk">Lottie 파일</span><span class="sv">.json 업로드, 150KB 제한</span></div>
+        <div class="spec-row"><span class="sk">Video mp4</span><span class="sv">.mp4 업로드, 500KB 제한</span></div>
+        <div class="spec-row"><span class="sk">Video webm</span><span class="sv">.webm 업로드 (선택, 없으면 mp4만)</span></div>
+        <div class="spec-row"><span class="sk">Fallback 이미지</span><span class="sv">반드시 필수, JPG 300×420px</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">API 응답 구조</div>
+        <div class="spec-row"><span class="sk"><code>liveType</code></span><span class="sv"><code>"lottie"</code> | <code>"video"</code> | <code>null</code></span></div>
+        <div class="spec-row"><span class="sk"><code>lottieUrl</code></span><span class="sv">CDN URL (lottie 타입 시)</span></div>
+        <div class="spec-row"><span class="sk"><code>videoMp4Url</code></span><span class="sv">CDN URL (video 타입 시)</span></div>
+        <div class="spec-row"><span class="sk"><code>videoWebmUrl</code></span><span class="sv">CDN URL (있는 경우)</span></div>
+        <div class="spec-row"><span class="sk"><code>thumbnailUrl</code></span><span class="sv">정적 Fallback 이미지 URL</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.05 체크리스트 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 05</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[CMS]</strong> 어드민 작품 등록 화면에 Lottie/Video Live 리소스 업로드 필드 추가</td><td>BE+FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[API]</strong> 작품 API 응답에 liveType·lottieUrl·videoMp4Url·thumbnailUrl 필드 추가</td><td>BE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[FE]</strong> 홈 히어로·이번 주 추천 썸네일 컴포넌트 — Live 타입 분기 렌더링</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[FE]</strong> Intersection Observer — 뷰포트 진입/이탈 시 play/pause</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[FE]</strong> 동시 재생 3개 제한 관리 (WeakSet 또는 ref 카운터)</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[FE]</strong> <code>navigator.connection.saveData</code> 감지 → 정적 Fallback 표시</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">07</td><td><strong>[FE]</strong> <code>prefers-reduced-motion: reduce</code> 감지 → 정적 Fallback 표시</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">08</td><td><strong>[FE]</strong> Lottie/Video 로드 실패 시 thumbnailUrl Fallback 자동 전환</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">09</td><td><strong>[성능]</strong> Video는 <code>preload="none"</code>, Lottie는 뷰포트 진입 시 JSON 로드</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">10</td><td><strong>[성능]</strong> 배터리 20% 이하 시 Live 재생 중단 (getBattery API)</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">썸네일 Live 애니메이션 기술 명세서 v1.0 · 홈/탐색 · GAP-31 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+</body>
+</html>

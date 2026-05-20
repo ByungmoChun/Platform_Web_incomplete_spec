@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 포토 댓글 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;--brand-mid:#7C72EE;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g600:#4F4D4A;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1815;
+  --s-bg:#F0FDF4;--s-txt:#15803D;--s-bdr:#86EFAC;--s-ico:#22C55E;
+  --e-bg:#FEF2F2;--e-txt:#B91C1C;--e-bdr:#FCA5A5;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-2xl:28px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+
+/* ─── 커버 ─── */
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,197,94,.16) 0%,transparent 65%);
+  top:-120px;right:-60px;pointer-events:none;}
+.cover::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,79,232,.12) 0%,transparent 65%);
+  bottom:-30px;left:60px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#86EFAC;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;line-height:1.7;}
+.cover-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap;}
+.cstat{border-left:2px solid rgba(255,255,255,.1);padding-left:14px;}
+.cstat-num{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.cstat-num.a{color:#86EFAC;}.cstat-num.b{color:#A78BFA;}.cstat-num.c{color:#FCD34D;}.cstat-num.d{color:#93C5FD;}
+.cstat-lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.v{background:rgba(134,239,172,.1);border-color:rgba(134,239,172,.3);color:#86EFAC;}
+
+/* ─── 레이아웃 ─── */
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* ─── 원칙 ─── */
+.principle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:20px;}
+.principle-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);padding:16px;box-shadow:var(--shadow);}
+.p-num{font-size:26px;font-weight:800;color:var(--brand-light);letter-spacing:-.03em;line-height:1;margin-bottom:8px;}
+.p-title{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:3px;}
+.p-desc{font-size:12px;color:var(--g500);line-height:1.6;}
+.p-desc code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* ─── 댓글 컴포넌트 ─── */
+.comment-section{background:var(--white);border-radius:var(--r-xl);border:.5px solid var(--g100);overflow:hidden;box-shadow:var(--shadow);}
+.comment-header{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:.5px solid var(--g100);}
+.comment-title{font-size:16px;font-weight:800;color:var(--g900);}
+.comment-count{font-size:13px;color:var(--brand);font-weight:700;}
+.comment-sort{margin-left:auto;font-size:12px;color:var(--g500);}
+
+/* 댓글 탭 */
+.comment-tabs{display:flex;border-bottom:.5px solid var(--g100);}
+.ctab{
+  flex:1;padding:10px;text-align:center;
+  font-size:13px;font-weight:600;color:var(--g400);
+  border-bottom:2px solid transparent;cursor:pointer;
+}
+.ctab.active{color:var(--brand);border-bottom-color:var(--brand);}
+
+/* 댓글 입력창 */
+.comment-input-wrap{
+  display:flex;align-items:flex-end;gap:10px;
+  padding:12px 16px;border-bottom:.5px solid var(--g100);
+  background:var(--g50);
+}
+.ci-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--brand-light);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:var(--brand);
+}
+.ci-input-area{flex:1;}
+.ci-input{
+  width:100%;background:var(--white);border:.5px solid var(--g200);
+  border-radius:var(--r-lg);padding:9px 12px;
+  font-size:13.5px;color:var(--g700);line-height:1.5;
+  min-height:40px;resize:none;font-family:var(--font);
+  outline:none;
+}
+.ci-input:focus{border-color:var(--brand);}
+.ci-input::placeholder{color:var(--g400);}
+.ci-actions{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.ci-photo-btn{
+  display:flex;align-items:center;gap:4px;
+  font-size:12px;color:var(--g500);font-weight:500;cursor:pointer;
+  background:none;border:none;
+}
+.ci-submit{
+  margin-left:auto;background:var(--brand);color:#fff;
+  border:none;border-radius:var(--r-sm);
+  padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.ci-submit:disabled{background:var(--g200);color:var(--g400);}
+
+/* 첨부 사진 미리보기 */
+.ci-photo-preview{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.ci-photo-thumb{
+  width:60px;height:60px;border-radius:var(--r-sm);
+  background:var(--g200);position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.ci-photo-thumb-x{
+  position:absolute;top:2px;right:2px;
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(10,10,9,.7);color:#fff;
+  font-size:9px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.ci-photo-add{
+  width:60px;height:60px;border-radius:var(--r-sm);
+  background:var(--g50);border:.5px dashed var(--g200);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:10px;color:var(--g400);cursor:pointer;
+}
+
+/* 댓글 아이템 */
+.comment-item{padding:14px 16px;border-bottom:.5px solid var(--g100);}
+.comment-item:last-child{border-bottom:none;}
+.comment-item.pinned{background:rgba(91,79,232,.03);}
+.comment-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ca-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--g200);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--g700);
+}
+.ca-name{font-size:13px;font-weight:700;color:var(--g900);}
+.ca-badge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;}
+.ca-badge-author{background:var(--brand);color:#fff;}
+.ca-badge-top{background:#F97316;color:#fff;}
+.ca-date{font-size:11px;color:var(--g400);margin-left:auto;}
+.comment-text{font-size:13.5px;color:var(--g800);line-height:1.65;margin-bottom:8px;}
+
+/* 포토 첨부 그리드 */
+.photo-grid-1{display:block;border-radius:var(--r-md);overflow:hidden;max-height:280px;}
+.photo-grid-1 .pg-img{width:100%;height:240px;background:var(--g200);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;}
+.photo-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:var(--r-md);overflow:hidden;}
+.photo-grid-2 .pg-img{height:120px;background:var(--g200);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;}
+.photo-grid-3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;border-radius:var(--r-md);overflow:hidden;}
+.photo-grid-3 .pg-main{grid-row:1/3;background:var(--g200);display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;}
+.photo-grid-3 .pg-sub{background:var(--g300);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;}
+.photo-more-overlay{
+  position:relative;background:var(--g300);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;
+}
+.photo-more-overlay::after{
+  content:attr(data-more);position:absolute;
+  inset:0;background:rgba(10,10,9,.55);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;
+  display:flex;
+}
+.pmo-text{
+  position:absolute;inset:0;background:rgba(10,10,9,.55);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;
+}
+
+/* 댓글 액션 바 */
+.comment-actions{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.ca-action{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--g400);cursor:pointer;background:none;border:none;}
+.ca-action.liked{color:var(--brand);}
+.ca-action-count{font-weight:600;}
+.ca-reply-btn{font-size:12px;color:var(--g400);cursor:pointer;margin-left:auto;}
+
+/* 답글 영역 */
+.reply-area{margin-left:40px;margin-top:8px;padding-left:12px;border-left:2px solid var(--g100);}
+.reply-item{padding:10px 0;border-bottom:.5px solid var(--g100);}
+.reply-item:last-child{border-bottom:none;}
+
+/* 이미지 뷰어 오버레이 */
+.img-viewer-overlay{
+  position:relative;background:var(--black);border-radius:var(--r-xl);
+  overflow:hidden;padding:0;
+}
+.iov-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:rgba(0,0,0,.5);
+}
+.iov-counter{font-size:13px;color:rgba(255,255,255,.7);font-weight:600;}
+.iov-close{font-size:20px;color:rgba(255,255,255,.7);cursor:pointer;}
+.iov-img{
+  width:100%;height:240px;background:linear-gradient(135deg,var(--g700) 0%,var(--g800) 100%);
+  display:flex;align-items:center;justify-content:center;font-size:48px;
+}
+.iov-footer{
+  display:flex;gap:6px;padding:10px 16px;
+  background:rgba(0,0,0,.4);overflow-x:auto;
+}
+.iov-thumb{
+  width:44px;height:44px;border-radius:var(--r-sm);flex-shrink:0;
+  background:var(--g700);display:flex;align-items:center;justify-content:center;
+  font-size:16px;border:2px solid transparent;cursor:pointer;
+}
+.iov-thumb.active{border-color:var(--white);}
+
+/* 스펙 박스 */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:76px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* 플로우 테이블 */
+.flow-table-wrap{overflow-x:auto;margin-top:14px;}
+.flow-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.flow-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:9px 13px;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+.flow-table td{padding:9px 13px;border-bottom:.5px solid var(--g100);color:var(--g700);vertical-align:top;line-height:1.5;}
+.flow-table tr:last-child td{border-bottom:none;}
+.flow-table tr:hover td{background:var(--g50);}
+
+/* 2col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;}
+@media(max-width:680px){.two-col{grid-template-columns:1fr;}}
+.col-label{font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px;}
+
+/* 체크리스트 */
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p0{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FEF2F2;color:#B91C1C;}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+.p2{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#EFF6FF;color:#1E40AF;}
+
+/* 푸터 */
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}
+</style>
+</head>
+<body>
+
+<!-- 커버 -->
+<div class="cover">
+  <div class="cover-eye">Playtoon · 작품 상세 페이지 · UI Specification · v1.0</div>
+  <div class="cover-title">포토 <em>댓글</em><br>명세서</div>
+  <div class="cover-desc">작품 상세 페이지 댓글 시스템의 기본 구조, 사진 첨부 플로우, 포토 그리드 레이아웃, 이미지 전체 보기 뷰어를 완전 정의합니다.</div>
+  <div class="cover-stats">
+    <div class="cstat"><div class="cstat-num a">3</div><div class="cstat-lbl">포토 그리드 형태</div></div>
+    <div class="cstat"><div class="cstat-num b">5</div><div class="cstat-lbl">첨부 최대 장수</div></div>
+    <div class="cstat"><div class="cstat-num c">2</div><div class="cstat-lbl">댓글 탭</div></div>
+    <div class="cstat"><div class="cstat-num d">2</div><div class="cstat-lbl">신고 단계</div></div>
+  </div>
+  <div class="cover-chips">
+    <span class="cchip v">GAP-30 구현 명세</span>
+    <span class="cchip">댓글 기본 구조 + 사진 첨부 + 이미지 뷰어</span>
+    <span class="cchip">작품 상세 페이지 · 2026.05</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- Ch.01 설계 원칙 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 01</div>
+  <div class="ch-title">설계 원칙</div>
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="p-num">01</div>
+      <div class="p-title">텍스트 우선, 사진은 선택</div>
+      <div class="p-desc">사진 없는 댓글이 기본입니다. 카메라 아이콘으로 사진을 추가할 수 있고, 입력창은 항상 텍스트 입력이 중심입니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">02</div>
+      <div class="p-title">최대 5장, 최소 1장</div>
+      <div class="p-desc">한 댓글에 사진 최대 5장을 첨부할 수 있습니다. 사진만 있고 텍스트가 없는 댓글도 허용합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">03</div>
+      <div class="p-title">그리드 자동 결정</div>
+      <div class="p-desc">첨부 장수에 따라 1장 = 풀 와이드, 2장 = 2열, 3–5장 = 2+1 혼합 그리드로 자동 결정됩니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">04</div>
+      <div class="p-title">뷰어는 전체 화면</div>
+      <div class="p-desc">이미지 탭 시 전체 화면 뷰어로 진입합니다. 좌우 스와이프로 같은 댓글의 다른 사진을 탐색합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">05</div>
+      <div class="p-title">스포일러 경고</div>
+      <div class="p-desc">사진 첨부 시 「스포일러가 포함될 수 있어요」 경고를 표시합니다. 업로드 전 한 번 인지하도록 합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">06</div>
+      <div class="p-title">모더레이션</div>
+      <div class="p-desc">이미지 업로드 즉시 AI 1차 검수 후 게시합니다. 신고 접수 시 자동 블라인드 + 관리자 2차 검토를 진행합니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.02 댓글 섹션 전체 구조 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 02</div>
+  <div class="ch-title">댓글 섹션 전체 구조</div>
+
+  <div class="two-col">
+    <div>
+      <div class="col-label">댓글 섹션 — 전체 렌더링</div>
+      <div class="comment-section">
+        <!-- 헤더 -->
+        <div class="comment-header">
+          <span class="comment-title">댓글</span>
+          <span class="comment-count">1,247</span>
+          <span class="comment-sort">최신순 ▾</span>
+        </div>
+        <!-- 탭 -->
+        <div class="comment-tabs">
+          <div class="ctab active">전체 <span style="font-size:11px;color:var(--brand);">1,247</span></div>
+          <div class="ctab">포토 <span style="font-size:11px;color:var(--g400);">83</span></div>
+        </div>
+        <!-- 입력창 -->
+        <div class="comment-input-wrap">
+          <div class="ci-avatar">이</div>
+          <div class="ci-input-area">
+            <textarea class="ci-input" placeholder="댓글을 입력하세요..." rows="1"></textarea>
+            <div class="ci-actions">
+              <button class="ci-photo-btn">📷 사진 추가</button>
+              <button class="ci-submit" disabled>게시</button>
+            </div>
+          </div>
+        </div>
+        <!-- 베스트 댓글 -->
+        <div class="comment-item pinned">
+          <div class="comment-top">
+            <div class="ca-avatar">김</div>
+            <span class="ca-name">김독자</span>
+            <span class="ca-badge ca-badge-top">🏆 베스트</span>
+            <span class="ca-date">2026.05.15</span>
+          </div>
+          <div class="comment-text">이번 화 진짜 최고였어요! 반전이 소름... 작가님 천재</div>
+          <div class="comment-actions">
+            <button class="ca-action liked">❤️ <span class="ca-action-count">342</span></button>
+            <button class="ca-action">💬 <span class="ca-action-count">12</span></button>
+            <span class="ca-reply-btn">더보기 ···</span>
+          </div>
+        </div>
+        <!-- 포토 댓글 -->
+        <div class="comment-item">
+          <div class="comment-top">
+            <div class="ca-avatar">박</div>
+            <span class="ca-name">박팬心</span>
+            <span class="ca-date">2026.05.15</span>
+          </div>
+          <div class="comment-text">이 장면 직접 그려봤어요 💕</div>
+          <!-- 사진 2장 그리드 -->
+          <div class="photo-grid-2" style="margin-top:8px;">
+            <div class="pg-img">🎨</div>
+            <div class="pg-img">✏️</div>
+          </div>
+          <div class="comment-actions">
+            <button class="ca-action">❤️ <span class="ca-action-count">87</span></button>
+            <button class="ca-action">💬 <span class="ca-action-count">5</span></button>
+            <span class="ca-reply-btn">더보기 ···</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="spec-block">
+        <div class="spec-block-title">댓글 탭 구성</div>
+        <div class="spec-row"><span class="sk">전체 탭</span><span class="sv">텍스트 + 포토 댓글 모두 표시</span></div>
+        <div class="spec-row"><span class="sk">포토 탭</span><span class="sv">사진 첨부 댓글만 필터링</span></div>
+        <div class="spec-row"><span class="sk">카운트</span><span class="sv">각 탭 우측에 실시간 댓글 수</span></div>
+        <div class="spec-row"><span class="sk">포토 탭 레이아웃</span><span class="sv">3열 정방형 썸네일 그리드 (Instagram 스타일)</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">댓글 정렬</div>
+        <div class="spec-row"><span class="sk">기본</span><span class="sv">최신순</span></div>
+        <div class="spec-row"><span class="sk">옵션</span><span class="sv">최신순 / 인기순 — 우측 드롭다운</span></div>
+        <div class="spec-row"><span class="sk">베스트</span><span class="sv">인기 댓글 1개 고정 최상단 (작품별)</span></div>
+        <div class="spec-row"><span class="sk">작가 댓글</span><span class="sv">🖊 작가 배지 + brand 하이라이트</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">댓글 아이템 구성</div>
+        <div class="spec-row"><span class="sk">아바타</span><span class="sv">28px 원형, 이니셜 fallback</span></div>
+        <div class="spec-row"><span class="sk">닉네임</span><span class="sv">13px, weight 700</span></div>
+        <div class="spec-row"><span class="sk">날짜</span><span class="sv">11px, g400, 우측 정렬</span></div>
+        <div class="spec-row"><span class="sk">본문</span><span class="sv">13.5px, g800, line-height 1.65</span></div>
+        <div class="spec-row"><span class="sk">더보기</span><span class="sv">5줄 초과 시 접기, 「더 보기」 탭으로 펼침</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">좋아요 & 답글</div>
+        <div class="spec-row"><span class="sk">좋아요</span><span class="sv">❤️ 탭 → 즉시 반영, 재탭 취소</span></div>
+        <div class="spec-row"><span class="sk">좋아요 애니</span><span class="sv">scale 1→1.3→1, 150ms</span></div>
+        <div class="spec-row"><span class="sk">답글</span><span class="sv">💬 탭 → 입력창 하단 인라인 펼침</span></div>
+        <div class="spec-row"><span class="sk">답글 최대</span><span class="sv">3개 표시 후 「더 보기」</span></div>
+        <div class="spec-row"><span class="sk">신고</span><span class="sv">「더보기 ···」 탭 → 신고 메뉴</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.03 사진 첨부 플로우 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 03</div>
+  <div class="ch-title">사진 첨부 플로우</div>
+  <div class="ch-desc">「📷 사진 추가」 버튼 탭부터 댓글 게시까지의 전체 플로우와 각 단계의 제약 조건입니다.</div>
+
+  <div class="two-col">
+    <div>
+      <div class="col-label">사진 첨부 중 — 입력창 상태</div>
+      <div style="background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);overflow:hidden;">
+        <div class="comment-input-wrap" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div class="ci-avatar">이</div>
+            <div class="ci-input-area">
+              <textarea class="ci-input" style="border-color:var(--brand);">이 장면 너무 좋아요! 직접 그려봤어요 💕</textarea>
+            </div>
+          </div>
+          <!-- 사진 미리보기 -->
+          <div class="ci-photo-preview">
+            <div class="ci-photo-thumb">
+              🎨
+              <div class="ci-photo-thumb-x">×</div>
+            </div>
+            <div class="ci-photo-thumb">
+              ✏️
+              <div class="ci-photo-thumb-x">×</div>
+            </div>
+            <div class="ci-photo-thumb">
+              🖼️
+              <div class="ci-photo-thumb-x">×</div>
+            </div>
+            <div class="ci-photo-add">
+              <span style="font-size:18px;">＋</span>
+              <span>2/5</span>
+            </div>
+          </div>
+          <!-- 스포일러 경고 -->
+          <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--w-bg);border-radius:var(--r-sm);border:.5px solid var(--w-bdr);">
+            <span style="font-size:12px;">⚠️</span>
+            <span style="font-size:11.5px;color:var(--w-txt);">스포일러가 포함될 수 있어요. 책임은 작성자에게 있어요.</span>
+          </div>
+          <div class="ci-actions">
+            <button class="ci-photo-btn">📷 사진 추가</button>
+            <button class="ci-submit">게시</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="spec-block">
+        <div class="spec-block-title">사진 첨부 조건</div>
+        <div class="spec-row"><span class="sk">최대 장수</span><span class="sv">5장</span></div>
+        <div class="spec-row"><span class="sk">파일 형식</span><span class="sv">JPG, PNG, GIF (GIF: 1장 한정)</span></div>
+        <div class="spec-row"><span class="sk">최대 용량</span><span class="sv">장당 10MB</span></div>
+        <div class="spec-row"><span class="sk">최소 해상도</span><span class="sv">200×200px 이상</span></div>
+        <div class="spec-row"><span class="sk">소스</span><span class="sv">갤러리 선택 / 카메라 촬영</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">미리보기 썸네일</div>
+        <div class="spec-row"><span class="sk">크기</span><span class="sv">60×60px, r6</span></div>
+        <div class="spec-row"><span class="sk">삭제</span><span class="sv">우상단 × 탭 → 즉시 제거</span></div>
+        <div class="spec-row"><span class="sk">추가 버튼</span><span class="sv">5장 미만 시 「＋ N/5」 추가 버튼 표시</span></div>
+        <div class="spec-row"><span class="sk">5장 도달</span><span class="sv">추가 버튼 사라짐, 5/5 표시</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">업로드 처리</div>
+        <div class="spec-row"><span class="sk">게시 시점</span><span class="sv">「게시」 탭 시 이미지 + 텍스트 동시 전송</span></div>
+        <div class="spec-row"><span class="sk">업로드 중</span><span class="sv">게시 버튼 스피너 + 비활성</span></div>
+        <div class="spec-row"><span class="sk">AI 검수</span><span class="sv">서버 수신 즉시 자동 1차 검수</span></div>
+        <div class="spec-row"><span class="sk">검수 통과</span><span class="sv">즉시 목록 최상단에 게시</span></div>
+        <div class="spec-row"><span class="sk">검수 실패</span><span class="sv">「부적절한 이미지가 포함되어 있어요」 에러 토스트</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.04 포토 그리드 레이아웃 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 04</div>
+  <div class="ch-title">포토 그리드 레이아웃 — 3종</div>
+  <div class="ch-desc">첨부 장수에 따라 자동으로 그리드 레이아웃이 결정됩니다. 각 그리드 이미지 간 gap은 3px입니다.</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;">
+    <!-- 1장 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">1장 — 풀 와이드</div>
+      <div class="photo-grid-1" style="border-radius:var(--r-md);overflow:hidden;">
+        <div class="pg-img" style="background:var(--g200);">🎨</div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);">전체 너비. 비율 유지 (max-height 320px). 세로가 긴 이미지는 object-fit:contain.</div>
+    </div>
+    <!-- 2장 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">2장 — 2열 균등</div>
+      <div class="photo-grid-2" style="border-radius:var(--r-md);overflow:hidden;">
+        <div class="pg-img" style="background:var(--g200);">🎨</div>
+        <div class="pg-img" style="background:var(--g300);">✏️</div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);">50:50 균등 2열. 높이 고정 120px. object-fit:cover.</div>
+    </div>
+    <!-- 3~5장 -->
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">3–5장 — 혼합 그리드</div>
+      <div class="photo-grid-3" style="border-radius:var(--r-md);overflow:hidden;height:160px;">
+        <div class="pg-main" style="background:var(--g200);">🎨</div>
+        <div class="pg-sub" style="background:var(--g200);">✏️</div>
+        <div class="pg-sub" style="position:relative;background:var(--g300);">
+          🖼️
+          <div class="pmo-text">+2</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--g500);">좌측 큰 이미지 + 우측 2행. 5장째부터 마지막 칸에 「+N」 오버레이.</div>
+    </div>
+  </div>
+
+  <!-- 그리드 스펙 테이블 -->
+  <div class="flow-table-wrap">
+    <table class="flow-table">
+      <thead><tr><th>장수</th><th>레이아웃</th><th>이미지 높이</th><th>「+N」 오버레이</th><th>탭 동작</th></tr></thead>
+      <tbody>
+        <tr><td>1장</td><td>풀 와이드 1열</td><td>비율 유지, max 320px</td><td>없음</td><td>이미지 뷰어 (1/1)</td></tr>
+        <tr><td>2장</td><td>균등 2열</td><td>고정 120px</td><td>없음</td><td>탭한 이미지부터 뷰어</td></tr>
+        <tr><td>3장</td><td>좌 큰 이미지 + 우 2행</td><td>좌 160px / 우 각 77px</td><td>없음</td><td>탭한 이미지부터 뷰어</td></tr>
+        <tr><td>4–5장</td><td>3장과 동일 구조</td><td>좌 160px / 우 각 77px</td><td>우하단 마지막 칸에 「+N」</td><td>「+N」 탭 → 뷰어 (해당 장부터)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Ch.05 이미지 전체 보기 뷰어 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 05</div>
+  <div class="ch-title">이미지 전체 보기 뷰어</div>
+  <div class="ch-desc">댓글 내 사진 탭 시 전체 화면 뷰어가 열립니다. 같은 댓글의 사진을 좌우 스와이프로 탐색합니다.</div>
+
+  <div class="two-col">
+    <div>
+      <div class="col-label">이미지 뷰어 — 렌더링</div>
+      <div class="img-viewer-overlay">
+        <div class="iov-header">
+          <span class="iov-counter">2 / 4</span>
+          <span class="iov-close">✕</span>
+        </div>
+        <div class="iov-img">🎨</div>
+        <div style="padding:10px 16px;background:rgba(0,0,0,.5);">
+          <div style="font-size:12px;color:rgba(255,255,255,.7);">박팬心 · 2026.05.15</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.9);margin-top:2px;">이 장면 직접 그려봤어요 💕</div>
+        </div>
+        <div class="iov-footer">
+          <div class="iov-thumb">🎨</div>
+          <div class="iov-thumb active">🎨</div>
+          <div class="iov-thumb">✏️</div>
+          <div class="iov-thumb">🖼️</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+      <div class="spec-block">
+        <div class="spec-block-title">뷰어 구성</div>
+        <div class="spec-row"><span class="sk">배경</span><span class="sv">완전 블랙, 전체 화면</span></div>
+        <div class="spec-row"><span class="sk">상단</span><span class="sv">N/전체 카운터 + ✕ 닫기</span></div>
+        <div class="spec-row"><span class="sk">이미지</span><span class="sv">object-fit:contain, 화면 70% 높이</span></div>
+        <div class="spec-row"><span class="sk">하단 정보</span><span class="sv">작성자 + 날짜 + 댓글 본문</span></div>
+        <div class="spec-row"><span class="sk">썸네일 바</span><span class="sv">하단 가로 스크롤, 현재 사진 흰 테두리</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">탐색 인터랙션</div>
+        <div class="spec-row"><span class="sk">좌우 스와이프</span><span class="sv">같은 댓글 내 다음/이전 사진</span></div>
+        <div class="spec-row"><span class="sk">썸네일 탭</span><span class="sv">해당 사진으로 즉시 이동</span></div>
+        <div class="spec-row"><span class="sk">핀치 줌</span><span class="sv">최대 3배, 더블탭으로 원래 크기 복귀</span></div>
+        <div class="spec-row"><span class="sk">닫기</span><span class="sv">✕ 버튼 / 위아래 스와이프 / ESC</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">다운로드 & 공유</div>
+        <div class="spec-row"><span class="sk">다운로드</span><span class="sv">없음 (저작권 보호)</span></div>
+        <div class="spec-row"><span class="sk">스크린샷</span><span class="sv">막지 않음 (OS 기능)</span></div>
+        <div class="spec-row"><span class="sk">공유</span><span class="sv">이미지 URL 링크 공유 가능</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.06 신고 & 삭제 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 06</div>
+  <div class="ch-title">신고 & 삭제</div>
+  <div class="flow-table-wrap">
+    <table class="flow-table">
+      <thead><tr><th>액션</th><th>진입</th><th>처리 방식</th><th>피드백</th></tr></thead>
+      <tbody>
+        <tr><td>댓글 신고</td><td>「더보기 ···」→ 신고</td><td>카테고리 선택 후 서버 전송, 3회 이상 신고 시 자동 블라인드</td><td>「신고가 접수되었어요」 토스트</td></tr>
+        <tr><td>이미지 신고</td><td>뷰어 내 「더보기 ···」→ 신고</td><td>이미지 단독 신고, 관리자 검토 후 처리</td><td>동일 토스트</td></tr>
+        <tr><td>내 댓글 삭제</td><td>「더보기 ···」→ 삭제</td><td>확인 다이얼로그 후 즉시 삭제, 목록에서 제거</td><td>「삭제되었어요」 토스트</td></tr>
+        <tr><td>내 댓글 수정</td><td>「더보기 ···」→ 수정</td><td>입력창 인라인 수정 모드 진입, 텍스트만 수정 가능 (사진 변경 불가)</td><td>「수정되었어요」 토스트</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Ch.07 구현 체크리스트 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 07</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[기본]</strong> 댓글 목록 무한스크롤, 최신순/인기순 정렬 전환</td><td>FE+BE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[기본]</strong> 전체/포토 탭 전환, 포토 탭 3열 썸네일 그리드</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[기본]</strong> 좋아요 탭 → scale 애니메이션 + 즉시 카운트 반영</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[기본]</strong> 답글 인라인 펼침, 3개 이상 「더 보기」 처리</td><td>FE</td><td><span class="p0">P0</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[사진]</strong> 갤러리/카메라 선택, 최대 5장, 미리보기 썸네일</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[사진]</strong> 장수별 그리드 자동 결정 — 1/2/3~5장 레이아웃</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">07</td><td><strong>[사진]</strong> 3장+ 마지막 칸 「+N」 오버레이</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">08</td><td><strong>[사진]</strong> 스포일러 경고 배너 — 사진 첨부 시 표시</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">09</td><td><strong>[사진]</strong> AI 1차 이미지 검수 API 연동, 실패 시 에러 토스트</td><td>BE+FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">10</td><td><strong>[뷰어]</strong> 전체화면 뷰어 — 좌우 스와이프, 썸네일 바, N/전체 카운터</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">11</td><td><strong>[뷰어]</strong> 핀치 줌 max 3배, 더블탭 원래 크기 복귀</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">12</td><td><strong>[신고]</strong> 댓글/이미지 신고 흐름, 3회 자동 블라인드</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">13</td><td><strong>[삭제]</strong> 내 댓글 삭제 확인 다이얼로그 + 즉시 제거</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">14</td><td><strong>[수정]</strong> 내 댓글 텍스트 인라인 수정 (사진 변경 불가)</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">포토 댓글 명세서 v1.0 · 작품 상세 페이지 · GAP-30 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+</body>
+</html>

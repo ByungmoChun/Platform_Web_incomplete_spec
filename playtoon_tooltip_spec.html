@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 툴팁 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;--brand-mid:#7C72EE;--brand-dark:#3D34C4;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g600:#4F4D4A;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1815;
+  --tip-bg:#1A1815;--tip-txt:#F0EEE9;--tip-bdr:#3D3B38;
+  --tip-dark-bg:#2A2825;
+  --s-bg:#F0FDF4;--s-txt:#15803D;--s-bdr:#86EFAC;
+  --e-bg:#FEF2F2;--e-txt:#B91C1C;--e-bdr:#FCA5A5;
+  --w-bg:#FFFBEB;--w-txt:#92400E;--w-bdr:#FCD34D;
+  --i-bg:#EFF6FF;--i-txt:#1E40AF;--i-bdr:#93C5FD;
+  --r-sm:5px;--r-md:8px;--r-lg:12px;--r-xl:18px;--r-2xl:24px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --shadow-tip:0 4px 16px rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.14);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+
+/* ─── 커버 ─── */
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,79,232,.22) 0%,transparent 65%);
+  top:-120px;right:-60px;pointer-events:none;}
+.cover::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,79,232,.12) 0%,transparent 65%);
+  bottom:20px;left:60px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#A78BFA;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:520px;line-height:1.7;}
+.cover-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap;}
+.cstat{border-left:2px solid rgba(255,255,255,.1);padding-left:14px;}
+.cstat-num{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.cstat-num.a{color:#A78BFA;}.cstat-num.b{color:#93C5FD;}.cstat-num.c{color:#86EFAC;}.cstat-num.d{color:#FCD34D;}
+.cstat-lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.br{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.3);color:#C4B5FD;}
+
+/* ─── 레이아웃 ─── */
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* ─── 원칙 그리드 ─── */
+.principle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-top:20px;}
+.principle-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);padding:16px;box-shadow:var(--shadow);}
+.p-num{font-size:26px;font-weight:800;color:var(--brand-light);letter-spacing:-.03em;line-height:1;margin-bottom:8px;}
+.p-title{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:3px;}
+.p-desc{font-size:12px;color:var(--g500);line-height:1.6;}
+.p-desc code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* ─── 툴팁 프리뷰 ─── */
+.tooltip-demo-wrap{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:16px;margin-top:24px;
+}
+.tooltip-demo-item{
+  background:var(--white);border-radius:var(--r-lg);
+  border:.5px solid var(--g100);box-shadow:var(--shadow);
+  padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.tooltip-demo-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g400);align-self:flex-start;}
+.tip-target{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:var(--r-md);
+  background:var(--g100);color:var(--g600);font-size:16px;cursor:pointer;
+  border:.5px solid var(--g200);position:relative;
+}
+/* 기본 툴팁 */
+.tip-box{
+  background:var(--tip-bg);color:var(--tip-txt);
+  font-size:12px;font-weight:500;line-height:1.5;
+  padding:6px 10px;border-radius:var(--r-sm);
+  box-shadow:var(--shadow-tip);
+  position:relative;white-space:nowrap;max-width:200px;
+}
+.tip-box.multiline{white-space:normal;min-width:140px;}
+/* 화살표 */
+.tip-box::after{
+  content:'';position:absolute;width:0;height:0;
+  border:5px solid transparent;
+}
+.tip-box.top::after{
+  bottom:-9px;left:50%;transform:translateX(-50%);
+  border-top-color:var(--tip-bg);border-bottom:none;
+}
+.tip-box.bottom::after{
+  top:-9px;left:50%;transform:translateX(-50%);
+  border-bottom-color:var(--tip-bg);border-top:none;
+}
+.tip-box.right::after{
+  left:-9px;top:50%;transform:translateY(-50%);
+  border-right-color:var(--tip-bg);border-left:none;
+}
+.tip-box.left::after{
+  right:-9px;top:50%;transform:translateY(-50%);
+  border-left-color:var(--tip-bg);border-right:none;
+}
+/* 리치 툴팁 */
+.tip-rich{
+  background:var(--tip-bg);color:var(--tip-txt);
+  font-size:12px;border-radius:var(--r-md);
+  box-shadow:var(--shadow-tip);
+  padding:10px 12px;min-width:160px;max-width:220px;
+  position:relative;
+}
+.tip-rich::after{
+  content:'';position:absolute;width:0;height:0;
+  border:5px solid transparent;
+  bottom:-9px;left:50%;transform:translateX(-50%);
+  border-top-color:var(--tip-bg);border-bottom:none;
+}
+.tip-rich-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:4px;}
+.tip-rich-row:last-child{margin-bottom:0;}
+.tip-rich-key{font-size:11px;color:rgba(240,238,233,.5);}
+.tip-rich-val{font-size:12px;font-weight:600;color:var(--tip-txt);}
+.tip-divider{height:.5px;background:rgba(255,255,255,.1);margin:6px 0;}
+.tip-muted{font-size:11px;color:rgba(240,238,233,.45);}
+
+/* ─── 방향 다이어그램 ─── */
+.direction-diagram{
+  background:var(--white);border-radius:var(--r-xl);
+  border:.5px solid var(--g200);padding:28px;margin-top:20px;
+}
+.dir-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.dir-case{display:flex;flex-direction:column;gap:10px;}
+.dir-case-label{font-size:11px;font-weight:700;color:var(--g500);letter-spacing:.04em;}
+.dir-screen{
+  background:var(--g800);border-radius:var(--r-lg);
+  padding:16px;min-height:100px;display:flex;
+  align-items:center;justify-content:center;position:relative;
+  overflow:hidden;
+}
+.dir-screen .tip-target{background:rgba(91,79,232,.3);border-color:rgba(91,79,232,.5);color:#A78BFA;}
+.dir-screen-edge{position:absolute;background:rgba(255,255,255,.04);}
+.dir-screen-edge.top{top:0;left:0;right:0;height:32px;}
+.dir-screen-edge.bottom{bottom:0;left:0;right:0;height:32px;}
+.dir-screen-edge.right{right:0;top:0;bottom:0;width:32px;}
+.dir-screen-edge.left{left:0;top:0;bottom:0;width:32px;}
+.dir-tip-demo{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.dir-tip-demo.row{flex-direction:row;gap:8px;align-items:center;}
+.dir-rule{font-size:11px;color:var(--g500);line-height:1.5;}
+
+/* ─── 타이밍 시각화 ─── */
+.timing-vis{
+  display:flex;gap:0;align-items:stretch;
+  border-radius:var(--r-md);overflow:hidden;
+  height:36px;margin-top:12px;
+}
+.t-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;padding:0 10px;white-space:nowrap;}
+.ts-wait{background:#3B82F6;width:20%;}
+.ts-show{background:#22C55E;width:55%;}
+.ts-hide{background:#F59E0B;width:10%;}
+.ts-gone{background:var(--g300);width:15%;color:var(--g700);}
+.timing-labels{display:flex;padding-top:4px;}
+.timing-labels span{flex:1;font-size:9px;color:var(--g400);text-align:center;}
+
+/* ─── 케이스 테이블 ─── */
+.area-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-radius:var(--r-md);
+  font-size:13px;font-weight:700;margin-top:28px;margin-bottom:10px;
+}
+.area-bar .ac{margin-left:auto;font-size:11px;font-weight:500;opacity:.7;}
+.ab-gnb   {background:#F5F3FF;color:#5B21B6;}
+.ab-home  {background:#ECFDF5;color:#065F46;}
+.ab-detail{background:#FFF7ED;color:#9A3412;}
+.ab-viewer{background:#F0F9FF;color:#075985;}
+.ab-my    {background:#FDF4FF;color:#7E22CE;}
+.ab-settings{background:var(--g100);color:var(--g700);}
+
+.case-table-wrap{overflow-x:auto;margin-bottom:4px;}
+.case-table{
+  width:100%;border-collapse:collapse;font-size:12.5px;
+  background:var(--white);border-radius:var(--r-lg);
+  overflow:hidden;border:.5px solid var(--g100);
+}
+.case-table th{
+  background:var(--g900);color:rgba(255,255,255,.8);
+  padding:9px 13px;text-align:left;font-size:10px;
+  letter-spacing:.07em;text-transform:uppercase;font-weight:600;
+}
+.case-table td{
+  padding:9px 13px;border-bottom:.5px solid var(--g100);
+  color:var(--g700);vertical-align:middle;line-height:1.55;
+}
+.case-table tr:last-child td{border-bottom:none;}
+.case-table tr:hover td{background:var(--g50);}
+.id-mono{font-family:var(--mono);font-size:10px;color:var(--g400);}
+.target-name{font-weight:700;color:var(--g900);display:block;}
+.target-loc{font-size:11px;color:var(--g400);margin-top:1px;display:block;}
+/* 인라인 툴팁 미니 */
+.tip-mini{
+  display:inline-block;background:var(--tip-bg);color:var(--tip-txt);
+  font-size:11px;font-weight:500;padding:3px 7px;border-radius:4px;
+  line-height:1.5;max-width:200px;white-space:normal;vertical-align:middle;
+}
+.dir-badge{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:3px;
+  font-family:var(--mono);letter-spacing:.03em;
+}
+.db-top   {background:#EFF6FF;color:#1E40AF;}
+.db-bottom{background:#FDF4FF;color:#7E22CE;}
+.db-left  {background:#ECFDF5;color:#065F46;}
+.db-right {background:#FFF7ED;color:#9A3412;}
+.db-auto  {background:var(--g100);color:var(--g600);}
+.type-badge{
+  display:inline-block;font-size:10px;font-weight:600;
+  padding:2px 6px;border-radius:3px;line-height:1.6;
+}
+.tb-simple{background:var(--g100);color:var(--g700);}
+.tb-rich  {background:var(--brand-light);color:var(--brand);}
+.mobile-badge{
+  display:inline-block;font-size:10px;font-weight:600;
+  padding:2px 6px;border-radius:3px;
+}
+.mb-no {background:var(--e-bg);color:var(--e-txt);}
+.mb-long{background:var(--w-bg);color:var(--w-txt);}
+.mb-yes{background:var(--s-bg);color:var(--s-txt);}
+
+/* ─── 스펙 박스 ─── */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:76px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* ─── 모바일 대응 섹션 ─── */
+.mobile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;}
+.mobile-card{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g100);padding:16px;box-shadow:var(--shadow);}
+.mobile-card-title{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:4px;}
+.mobile-card-sub{font-size:12px;color:var(--g500);line-height:1.6;}
+.mobile-card-example{
+  background:var(--g50);border-radius:var(--r-sm);
+  padding:8px 10px;margin-top:8px;font-size:11.5px;color:var(--g700);line-height:1.6;
+  border:.5px solid var(--g100);
+}
+
+/* ─── 코드 블록 ─── */
+.code-block{background:#0D1117;border-radius:var(--r-lg);padding:20px 22px;overflow-x:auto;margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.9;color:#E6EDF3;}
+.cg{color:#8B949E;}.cp{color:#79C0FF;}.cv{color:#A5D6FF;}.cs{color:#A8DA8D;}.ck{color:#FF7B72;}.cf{color:#D2A8FF;}.cn{color:#FFA657;}
+
+/* ─── 체크리스트 ─── */
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p0{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FEF2F2;color:#B91C1C;}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+.p2{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:var(--i-bg);color:var(--i-txt);}
+
+/* ─── 색상 토큰 ─── */
+.token-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.token-item{display:flex;align-items:center;gap:8px;background:var(--white);border-radius:var(--r-md);padding:8px 12px;border:.5px solid var(--g100);}
+.tok-swatch{width:32px;height:32px;border-radius:6px;}
+.tok-info{}
+.tok-name{font-size:11px;font-weight:700;color:var(--g800);}
+.tok-hex{font-family:var(--mono);font-size:10px;color:var(--g400);}
+
+/* ─── 푸터 ─── */
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}.mt28{margin-top:28px;}
+</style>
+</head>
+<body>
+
+<!-- ═══ 커버 ═══ -->
+<div class="cover">
+  <div class="cover-eye">Playtoon Consumer Web · UI Specification · v1.0</div>
+  <div class="cover-title">툴팁 <em>(Tooltip)</em><br>명세서</div>
+  <div class="cover-desc">플레이툰 소비자 웹 전체 화면에서 아이콘·축약 수치·전문 용어에 hover 또는 long-press 시 표시되는 툴팁의 디자인 명세 및 전체 적용 케이스를 정의합니다.</div>
+  <div class="cover-stats">
+    <div class="cstat"><div class="cstat-num a">48</div><div class="cstat-lbl">전체 케이스</div></div>
+    <div class="cstat"><div class="cstat-num b">2</div><div class="cstat-lbl">툴팁 타입</div></div>
+    <div class="cstat"><div class="cstat-num c">6</div><div class="cstat-lbl">적용 영역</div></div>
+    <div class="cstat"><div class="cstat-num d">4</div><div class="cstat-lbl">방향 옵션</div></div>
+  </div>
+  <div class="cover-chips">
+    <span class="cchip br">GAP-05 구현 명세</span>
+    <span class="cchip">데스크탑 hover + 모바일 long-press</span>
+    <span class="cchip">Simple / Rich 2가지 타입</span>
+    <span class="cchip">Consumer Web v1.0 · 2026.05</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ═══ Ch.01 설계 원칙 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 01</div>
+  <div class="ch-title">설계 원칙</div>
+  <div class="ch-desc">툴팁은 UI가 스스로 설명하지 못하는 부분을 조용히 보완합니다. 과도하게 사용하면 화면이 복잡해지고, 필요한 곳에 없으면 사용자가 멈춥니다.</div>
+  <div class="principle-grid">
+    <div class="principle-card">
+      <div class="p-num">01</div>
+      <div class="p-title">아이콘 단독일 때만</div>
+      <div class="p-desc">텍스트 레이블이 함께 있는 버튼에는 툴팁 불필요. 아이콘만 있거나 숫자·기호가 축약된 경우에만 적용합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">02</div>
+      <div class="p-title">최대 2줄, 40자</div>
+      <div class="p-desc">툴팁 텍스트는 최대 2줄·40자 이내. 그 이상은 툴팁이 아닌 팝오버나 바텀시트로 대체합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">03</div>
+      <div class="p-title">hover 400ms 딜레이</div>
+      <div class="p-desc">즉각 표시하면 커서 이동 중에 계속 깜빡여 방해가 됩니다. 400ms 딜레이 후 나타나고, leave 즉시 <code>150ms</code>에 소멸합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">04</div>
+      <div class="p-title">화면 경계 자동 회피</div>
+      <div class="p-desc">기본 방향은 <code>top</code>. 상단 공간이 부족하면 <code>bottom</code>으로, 우측이 부족하면 <code>left</code>로 자동 전환합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">05</div>
+      <div class="p-title">모바일은 long-press</div>
+      <div class="p-desc">터치 환경에서는 hover가 없습니다. 500ms long-press 시 툴팁 표시, 다른 곳 탭 시 소멸. 인터랙션을 방해하는 케이스는 제외합니다.</div>
+    </div>
+    <div class="principle-card">
+      <div class="p-num">06</div>
+      <div class="p-title">다크 배경 단일 톤</div>
+      <div class="p-desc">라이트/다크 모드 모두 툴팁 배경은 <code>#1A1815</code> (near-black)으로 고정. 화면 테마에 따라 반전하지 않아 일관된 시각적 위계를 유지합니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Ch.02 컴포넌트 명세 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 02</div>
+  <div class="ch-title">컴포넌트 명세</div>
+  <div class="ch-desc">플레이툰에서 사용하는 두 가지 툴팁 타입 — 짧은 설명을 위한 <strong>Simple</strong>과 수치 정보를 위한 <strong>Rich</strong> — 의 시각 스펙입니다.</div>
+
+  <!-- 프리뷰 -->
+  <div class="tooltip-demo-wrap">
+    <div class="tooltip-demo-item">
+      <div class="tooltip-demo-label">Simple · top</div>
+      <div class="tip-box top">공유하기</div>
+      <div class="tip-target">↗</div>
+      <div style="font-size:12px;color:var(--g500);text-align:center;">아이콘 버튼에 기능명을 한 줄로 표시</div>
+    </div>
+    <div class="tooltip-demo-item">
+      <div class="tooltip-demo-label">Simple · 2줄 · top</div>
+      <div class="tip-box top multiline" style="text-align:center;">플레이툰 단독 공개<br><span style="font-size:10px;color:rgba(240,238,233,.5);">다른 플랫폼에서는 볼 수 없어요</span></div>
+      <div class="tip-target" style="font-size:11px;font-weight:700;background:#EAE8FD;color:#5B4FE8;border-color:#DDD8FF;width:auto;padding:4px 8px;">독점</div>
+      <div style="font-size:12px;color:var(--g500);text-align:center;">뱃지 hover 시 추가 설명 제공</div>
+    </div>
+    <div class="tooltip-demo-item">
+      <div class="tooltip-demo-label">Rich · top</div>
+      <div class="tip-rich">
+        <div class="tip-rich-row">
+          <span class="tip-rich-key">PT 캐시</span>
+          <span class="tip-rich-val">1,240원</span>
+        </div>
+        <div class="tip-divider"></div>
+        <div class="tip-rich-row">
+          <span class="tip-rich-key">PT 포인트</span>
+          <span class="tip-rich-val">3,240PT</span>
+        </div>
+        <div class="tip-divider"></div>
+        <div class="tip-rich-row">
+          <span class="tip-rich-key">합계</span>
+          <span class="tip-rich-val" style="color:#A78BFA;">4,480PT</span>
+        </div>
+        <div class="tip-muted" style="margin-top:6px;">소멸 예정 320PT · 5.10까지</div>
+      </div>
+      <div class="tip-target" style="font-size:11px;font-weight:700;background:#EAE8FD;color:#5B4FE8;border-color:#DDD8FF;width:auto;padding:4px 8px;">1,250P +</div>
+      <div style="font-size:12px;color:var(--g500);text-align:center;">포인트 잔액 상세 분류 표시</div>
+    </div>
+    <div class="tooltip-demo-item">
+      <div class="tooltip-demo-label">Simple · bottom</div>
+      <div class="tip-target" style="margin-bottom:0;">🔖</div>
+      <div class="tip-box bottom">북마크 추가</div>
+      <div style="font-size:12px;color:var(--g500);text-align:center;">화면 상단 요소는 bottom 방향</div>
+    </div>
+  </div>
+
+  <!-- 스펙 상세 -->
+  <div class="spec-box mt20">
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="spec-block-title">Simple 툴팁</div>
+        <div class="spec-row"><span class="sk">용도</span><span class="sv">아이콘 버튼 레이블, 뱃지 설명</span></div>
+        <div class="spec-row"><span class="sk">폰트</span><span class="sv">12px, weight 500, --tip-txt</span></div>
+        <div class="spec-row"><span class="sk">서브텍스트</span><span class="sv">11px, rgba(240,238,233,.5) (선택)</span></div>
+        <div class="spec-row"><span class="sk">패딩</span><span class="sv">6px 10px (1줄) / 8px 10px (2줄)</span></div>
+        <div class="spec-row"><span class="sk">radius</span><span class="sv">5px</span></div>
+        <div class="spec-row"><span class="sk">max-width</span><span class="sv">220px (자동 줄바꿈)</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">Rich 툴팁</div>
+        <div class="spec-row"><span class="sk">용도</span><span class="sv">수치 분류, 상세 정보 (키-값 쌍)</span></div>
+        <div class="spec-row"><span class="sk">키 폰트</span><span class="sv">11px, rgba(240,238,233,.5)</span></div>
+        <div class="spec-row"><span class="sk">값 폰트</span><span class="sv">12px, weight 600, --tip-txt</span></div>
+        <div class="spec-row"><span class="sk">패딩</span><span class="sv">10px 12px</span></div>
+        <div class="spec-row"><span class="sk">radius</span><span class="sv">8px</span></div>
+        <div class="spec-row"><span class="sk">min-width</span><span class="sv">160px / max-width 240px</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">공통 색상 토큰</div>
+        <div class="spec-row"><span class="sk">배경</span><span class="sv"><code>#1A1815</code> — 라이트·다크 공통 고정</span></div>
+        <div class="spec-row"><span class="sk">텍스트</span><span class="sv"><code>#F0EEE9</code></span></div>
+        <div class="spec-row"><span class="sk">구분선</span><span class="sv">rgba(255,255,255,.1)</span></div>
+        <div class="spec-row"><span class="sk">화살표</span><span class="sv">배경과 동일색, 5×5px</span></div>
+        <div class="spec-row"><span class="sk">그림자</span><span class="sv">0 4px 16px rgba(0,0,0,.22)</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">인터랙션 타이밍</div>
+        <div class="spec-row"><span class="sk">노출 딜레이</span><span class="sv">hover 후 400ms</span></div>
+        <div class="spec-row"><span class="sk">진입 애니메이션</span><span class="sv">opacity 0→1, scale .95→1, 120ms ease-out</span></div>
+        <div class="spec-row"><span class="sk">소멸 딜레이</span><span class="sv">hover leave 후 즉시</span></div>
+        <div class="spec-row"><span class="sk">소멸 애니메이션</span><span class="sv">opacity 1→0, 150ms ease-in</span></div>
+        <div class="spec-row"><span class="sk">z-index</span><span class="sv">1000 (일반 UI) / 모달 내: 1 higher</span></div>
+        <div class="spec-row"><span class="sk">모바일 트리거</span><span class="sv">500ms long-press → 2,000ms 후 자동 소멸</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 색상 토큰 시각화 -->
+  <div class="token-row">
+    <div class="token-item">
+      <div class="tok-swatch" style="background:#1A1815;border:.5px solid #3D3B38;"></div>
+      <div class="tok-info"><div class="tok-name">tip-bg (공통)</div><div class="tok-hex">#1A1815</div></div>
+    </div>
+    <div class="token-item">
+      <div class="tok-swatch" style="background:#F0EEE9;"></div>
+      <div class="tok-info"><div class="tok-name">tip-text</div><div class="tok-hex">#F0EEE9</div></div>
+    </div>
+    <div class="token-item">
+      <div class="tok-swatch" style="background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.15);"></div>
+      <div class="tok-info"><div class="tok-name">tip-divider</div><div class="tok-hex">rgba(255,255,255,.1)</div></div>
+    </div>
+    <div class="token-item">
+      <div class="tok-swatch" style="background:rgba(240,238,233,.45);"></div>
+      <div class="tok-info"><div class="tok-name">tip-text-muted</div><div class="tok-hex">rgba(240,238,233,.45)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Ch.03 방향 결정 로직 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 03</div>
+  <div class="ch-title">방향 결정 로직</div>
+  <div class="ch-desc">툴팁의 기본 방향은 <strong>top</strong>입니다. 뷰포트 경계에 충돌할 때 아래 우선순위로 대체 방향을 자동 선택합니다.</div>
+
+  <div class="direction-diagram">
+    <div class="dir-grid">
+      <div class="dir-case">
+        <div class="dir-case-label">기본 — top (상단 공간 충분)</div>
+        <div class="dir-screen">
+          <div class="dir-screen-edge top"></div>
+          <div class="dir-tip-demo">
+            <div class="tip-box top" style="font-size:11px;">찜하기</div>
+            <div class="tip-target">♡</div>
+          </div>
+        </div>
+        <div class="dir-rule">대부분의 케이스에서 사용. 타겟 상단에 충분한 공간이 있을 때.</div>
+      </div>
+      <div class="dir-case">
+        <div class="dir-case-label">GNB 아이콘 — bottom (상단 공간 없음)</div>
+        <div class="dir-screen">
+          <div class="dir-screen-edge top" style="background:rgba(91,79,232,.15);"></div>
+          <div class="dir-tip-demo" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);">
+            <div class="tip-target">🔔</div>
+            <div class="tip-box bottom" style="font-size:11px;">알림</div>
+          </div>
+        </div>
+        <div class="dir-rule">GNB 내 아이콘처럼 화면 최상단에 위치할 때. 항상 <strong>bottom</strong> 고정.</div>
+      </div>
+      <div class="dir-case">
+        <div class="dir-case-label">우측 가장자리 — left</div>
+        <div class="dir-screen">
+          <div class="dir-screen-edge right" style="background:rgba(91,79,232,.15);"></div>
+          <div class="dir-tip-demo row" style="position:absolute;right:36px;top:50%;transform:translateY(-50%);">
+            <div class="tip-box left" style="font-size:11px;">이전 화</div>
+            <div class="tip-target">←</div>
+          </div>
+        </div>
+        <div class="dir-rule">타겟이 화면 우측 가장자리에 있고 top 방향이 잘릴 때 left 사용.</div>
+      </div>
+      <div class="dir-case">
+        <div class="dir-case-label">좌측 가장자리 — right</div>
+        <div class="dir-screen">
+          <div class="dir-screen-edge left" style="background:rgba(91,79,232,.15);"></div>
+          <div class="dir-tip-demo row" style="position:absolute;left:36px;top:50%;transform:translateY(-50%);">
+            <div class="tip-target">→</div>
+            <div class="tip-box right" style="font-size:11px;">다음 화</div>
+          </div>
+        </div>
+        <div class="dir-rule">타겟이 화면 좌측에 있을 때 right 사용. 드물게 발생.</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:12px 14px;background:var(--g50);border-radius:var(--r-md);border:.5px solid var(--g100);">
+      <div style="font-size:11px;font-weight:700;color:var(--g700);margin-bottom:6px;">방향 결정 우선순위</div>
+      <div style="font-size:12.5px;color:var(--g600);line-height:1.8;">
+        1. 기본값 <code style="font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;">top</code> 시도 →
+        2. 상단 공간 부족 시 <code style="font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;">bottom</code> →
+        3. 하단도 부족 시 <code style="font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;">right</code> →
+        4. 모두 부족 시 <code style="font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;">left</code><br>
+        단, <strong>GNB 아이콘</strong>은 항상 <code style="font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;">bottom</code> 고정. 화면 영역 계산 필요 없음.
+      </div>
+    </div>
+  </div>
+
+  <!-- 타이밍 다이어그램 -->
+  <div style="margin-top:20px;">
+    <div style="font-size:12px;font-weight:700;color:var(--g700);margin-bottom:4px;">타이밍 다이어그램 — hover 진입부터 소멸까지</div>
+    <div class="timing-vis">
+      <div class="t-seg ts-wait">400ms 대기</div>
+      <div class="t-seg ts-show">표시 유지 (hover 중)</div>
+      <div class="t-seg ts-hide">150ms fade</div>
+      <div class="t-seg ts-gone" style="font-size:9px;">제거</div>
+    </div>
+    <div class="timing-labels">
+      <span>hover 시작</span><span>툴팁 진입</span><span>hover 종료</span><span>DOM 제거</span>
+    </div>
+    <div style="font-size:12px;color:var(--g500);margin-top:8px;">진입 애니메이션: opacity 0→1 + scale .95→1, <code style="font-family:var(--mono);font-size:11px;">120ms ease-out</code></div>
+  </div>
+</div>
+
+<!-- ═══ Ch.04 전체 케이스 목록 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 04</div>
+  <div class="ch-title">전체 적용 케이스 — 48개</div>
+  <div class="ch-desc">플레이툰 소비자 웹 전 영역을 순회하며 툴팁이 필요한 모든 타겟을 정의합니다. 타입(Simple/Rich), 방향, 모바일 지원 여부를 함께 명시합니다.</div>
+</div>
+
+<!-- ─── A. GNB ─── -->
+<div class="area-bar ab-gnb">🔝 A. GNB / 상단 내비게이션 <span class="ac">TT-A01 ~ 07 · 7개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-A01</td>
+      <td><span class="target-name">포인트 잔액 표시</span><span class="target-loc">GNB 우측 · "1,250P +"</span></td>
+      <td>
+        <div class="tip-mini" style="display:inline-block;white-space:normal;">PT 캐시 1,240원 · PT 포인트 3,240PT<br><span style="font-size:10px;color:rgba(240,238,233,.45);">소멸 예정 320PT · 2026.05.10까지</span></div>
+      </td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A02</td>
+      <td><span class="target-name">검색 아이콘</span><span class="target-loc">GNB · 돋보기 아이콘</span></td>
+      <td><div class="tip-mini">검색</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A03</td>
+      <td><span class="target-name">알림 벨 아이콘</span><span class="target-loc">GNB 우측</span></td>
+      <td><div class="tip-mini">알림</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A04</td>
+      <td><span class="target-name">아바타 버튼</span><span class="target-loc">GNB 우측 끝</span></td>
+      <td><div class="tip-mini">momo*** · 마이페이지</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A05</td>
+      <td><span class="target-name">다크 모드 토글 (GNB 드롭다운)</span><span class="target-loc">아바타 클릭 메뉴 내</span></td>
+      <td><div class="tip-mini">현재 라이트 모드로 설정되어 있어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A06</td>
+      <td><span class="target-name">19+ 성인 제외 토글</span><span class="target-loc">GNB 탭 우측</span></td>
+      <td><div class="tip-mini">성인 콘텐츠를 목록에서 숨깁니다<br><span style="font-size:10px;color:rgba(240,238,233,.45);">설정에서 변경할 수 있어요</span></div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-A07</td>
+      <td><span class="target-name">플레이툰 로고</span><span class="target-loc">GNB 좌측</span></td>
+      <td><div class="tip-mini">홈으로 이동</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ─── B. 홈/탐색 ─── -->
+<div class="area-bar ab-home">🏠 B. 홈 / 탐색 화면 <span class="ac">TT-B01 ~ 11 · 11개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-B01</td>
+      <td><span class="target-name">순위 변동 ▲N 배지</span><span class="target-loc">베스트N · 랭킹 리스트</span></td>
+      <td><div class="tip-mini">어제보다 N위 상승했어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B02</td>
+      <td><span class="target-name">순위 변동 ▼N 배지</span><span class="target-loc">베스트N · 랭킹 리스트</span></td>
+      <td><div class="tip-mini">어제보다 N위 하락했어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B03</td>
+      <td><span class="target-name">순위 — 0 (유지) 배지</span><span class="target-loc">베스트N · 랭킹 리스트</span></td>
+      <td><div class="tip-mini">어제와 순위 변동 없어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B04</td>
+      <td><span class="target-name">"10분마다 업데이트" 라벨</span><span class="target-loc">베스트N · 실시간 랭킹 헤더</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">실시간 조회 수를 기반으로<br>10분마다 순위가 갱신돼요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B05</td>
+      <td><span class="target-name">"독점" 뱃지</span><span class="target-loc">썸네일 오버레이</span></td>
+      <td><div class="tip-mini">플레이툰 단독 공개 작품이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B06</td>
+      <td><span class="target-name">"UP" 뱃지</span><span class="target-loc">썸네일 오버레이 · 요일 리스트</span></td>
+      <td><div class="tip-mini">오늘 새 에피소드가 업데이트됐어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B07</td>
+      <td><span class="target-name">"NEW" 뱃지</span><span class="target-loc">썸네일 오버레이</span></td>
+      <td><div class="tip-mini">연재를 시작한 신작이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B08</td>
+      <td><span class="target-name">"완결" 뱃지</span><span class="target-loc">썸네일 오버레이</span></td>
+      <td><div class="tip-mini">모든 에피소드가 완결된 작품이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B09</td>
+      <td><span class="target-name">"19" 성인 뱃지</span><span class="target-loc">썸네일 오버레이</span></td>
+      <td><div class="tip-mini">19세 이상 이용 가능한 성인 콘텐츠예요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B10</td>
+      <td><span class="target-name">할인 % 뱃지 (-30%)</span><span class="target-loc">썸네일 오버레이</span></td>
+      <td><div class="tip-mini">이번 주 한정 30% 할인 중이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-B11</td>
+      <td><span class="target-name">숏컷 ⏱ 완독 시간</span><span class="target-loc">숏컷 탭 · 시간 표시</span></td>
+      <td><div class="tip-mini">평균 독서 속도 기준 예상 소요 시간이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ─── C. 작품 상세 ─── -->
+<div class="area-bar ab-detail">📖 C. 작품 상세 & 에피소드 <span class="ac">TT-C01 ~ 14 · 14개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-C01</td>
+      <td><span class="target-name">찜하기 아이콘 ♡</span><span class="target-loc">작품 상세 헤더</span></td>
+      <td><div class="tip-mini">찜하기 / 찜 해제 (찜 상태 따라 변경)</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C02</td>
+      <td><span class="target-name">공유 아이콘 ↗</span><span class="target-loc">작품 상세 헤더</span></td>
+      <td><div class="tip-mini">이 작품 공유하기</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C03</td>
+      <td><span class="target-name">알림 아이콘 🔔</span><span class="target-loc">작품 상세 헤더</span></td>
+      <td><div class="tip-mini">새 에피소드 알림 받기 / 알림 끄기</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C04</td>
+      <td><span class="target-name">별점 수치 ★ N.NN</span><span class="target-loc">작품 상세 헤더 · 통계 영역</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">14,238명이 평가한 평균 별점이에요</div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C05</td>
+      <td><span class="target-name">누적 조회 수 2,847만</span><span class="target-loc">작품 상세 · 통계</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">오늘 +12만<br><span style="font-size:10px;color:rgba(240,238,233,.45);">총 누적 조회 수</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C06</td>
+      <td><span class="target-name">다음 업데이트 D-3</span><span class="target-loc">작품 상세 · 연재 주기 옆</span></td>
+      <td><div class="tip-mini">5월 22일(목) 업데이트 예정이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C07</td>
+      <td><span class="target-name">IE 분기점 안내 아이콘 ⚡</span><span class="target-loc">플레이툰 작품 상세 · 배너</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">선택에 따라 스토리가 달라지는<br>인터랙티브 웹툰이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C08</td>
+      <td><span class="target-name">에피소드 가격 "80PT"</span><span class="target-loc">에피소드 리스트 · 우측</span></td>
+      <td><div class="tip-mini">PT 캐시 또는 포인트로 구매해요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C09</td>
+      <td><span class="target-name">"일괄 구매 최대 30%↓" 버튼</span><span class="target-loc">에피소드 목록 상단</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">25화 단위로 묶어서 구매하면<br>최대 30% 할인 적용돼요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C10</td>
+      <td><span class="target-name">쿠폰 아이콘 🎟</span><span class="target-loc">에피소드 · 쿠폰 적용 가능 표시</span></td>
+      <td><div class="tip-mini">보유 쿠폰으로 무료 감상 가능해요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C11</td>
+      <td><span class="target-name">스포일러 체크박스 레이블 ⓘ</span><span class="target-loc">댓글 입력 · 스포일러 옆</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">줄거리나 반전이 포함된 댓글에는<br>꼭 체크해 주세요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C12</td>
+      <td><span class="target-name">구독자 수 "348K"</span><span class="target-loc">작품 상세 · 통계</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">이번 주 +4.2K 신규 구독<br><span style="font-size:10px;color:rgba(240,238,233,.45);">총 구독자 수</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C13</td>
+      <td><span class="target-name">독점 작가 인증 ✓ 아이콘</span><span class="target-loc">작가명 우측 체크 아이콘</span></td>
+      <td><div class="tip-mini">플레이툰 인증 작가예요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-C14</td>
+      <td><span class="target-name">댓글 BEST 배지</span><span class="target-loc">댓글 · BEST 라벨</span></td>
+      <td><div class="tip-mini">공감을 많이 받은 댓글이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ─── D. 뷰어 ─── -->
+<div class="area-bar ab-viewer">📱 D. 뷰어 (Viewer) <span class="ac">TT-D01 ~ 08 · 8개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-D01</td>
+      <td><span class="target-name">북마크 아이콘 🔖</span><span class="target-loc">뷰어 상단 툴바</span></td>
+      <td><div class="tip-mini">이 장면 북마크하기</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D02</td>
+      <td><span class="target-name">설정 아이콘 ⚙</span><span class="target-loc">뷰어 상단 툴바</span></td>
+      <td><div class="tip-mini">뷰어 설정</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D03</td>
+      <td><span class="target-name">댓글 아이콘 💬 + 수</span><span class="target-loc">뷰어 상단 툴바</span></td>
+      <td><div class="tip-mini">댓글 470개 보기</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-bottom">bottom</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D04</td>
+      <td><span class="target-name">이전 화 버튼 ←</span><span class="target-loc">뷰어 하단 툴바</span></td>
+      <td><div class="tip-mini">이전 화 보기 (N-1화)</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D05</td>
+      <td><span class="target-name">다음 화 버튼 →</span><span class="target-loc">뷰어 하단 툴바</span></td>
+      <td><div class="tip-mini">다음 화 보기 (N+1화)</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D06</td>
+      <td><span class="target-name">화면 밝기 슬라이더 🌙/☀</span><span class="target-loc">뷰어 설정 패널</span></td>
+      <td><div class="tip-mini">화면 밝기를 조절해요 · 현재 70%</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D07</td>
+      <td><span class="target-name">자동 스크롤 토글</span><span class="target-loc">뷰어 설정 패널</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">화면이 자동으로 아래로 스크롤돼요<br><span style="font-size:10px;color:rgba(240,238,233,.45);">속도는 설정에서 조절할 수 있어요</span></div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-D08</td>
+      <td><span class="target-name">IE 선택지 가격 "300PT"</span><span class="target-loc">뷰어 내 IE 해금 버튼</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">PT 캐시 또는 포인트로 해금해요<br><span style="font-size:10px;color:rgba(240,238,233,.45);">현재 잔액 1,240PT</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ─── E. 마이페이지/결제 ─── -->
+<div class="area-bar ab-my">👤 E. 마이페이지 & 결제 <span class="ac">TT-E01 ~ 12 · 12개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-E01</td>
+      <td><span class="target-name">PT 캐시 vs PT 포인트 ⓘ</span><span class="target-loc">마이페이지 · 잔액 섹션 옆</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">PT 캐시: 유료 충전 · 환불 가능<br>PT 포인트: 이벤트/출석 무료 적립</div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E02</td>
+      <td><span class="target-name">소멸 예정 포인트 D-N</span><span class="target-loc">PT 캐시 페이지 · 소멸 예정 텍스트</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">320PT가 2026.05.10에 소멸 예정이에요<br><span style="font-size:10px;color:rgba(240,238,233,.45);">지금 사용하면 소멸을 막을 수 있어요</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E03</td>
+      <td><span class="target-name">충전 보너스 "+3%" 배지</span><span class="target-loc">충전 카드 · 보너스 배지</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">충전 금액의 3%를 추가로<br>PT 포인트로 적립해 드려요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E04</td>
+      <td><span class="target-name">환불 가능 금액 "12,400원 →"</span><span class="target-loc">PT 캐시 · 환불 링크 옆</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">유상 캐시 잔액의 90%까지<br>환불 신청이 가능해요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E05</td>
+      <td><span class="target-name">자동충전 설정 ⓘ</span><span class="target-loc">PT 캐시 · 자동충전 섹션 헤더</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">잔액이 기준 이하가 되면<br>자동으로 충전되는 기능이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E06</td>
+      <td><span class="target-name">쿠폰 "선물" 버튼 아이콘</span><span class="target-loc">내 쿠폰 · 쿠폰 카드 우측</span></td>
+      <td><div class="tip-mini">친구에게 이 쿠폰을 선물할 수 있어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E07</td>
+      <td><span class="target-name">쿠폰 "불가" 표시</span><span class="target-loc">내 쿠폰 · 사용 불가 쿠폰</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">이 쿠폰은 플레이툰 단독 콘텐츠에만<br>사용할 수 있어요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E08</td>
+      <td><span class="target-name">결제 내역 상태 "자동충전"</span><span class="target-loc">결제 내역 · 수단 컬럼</span></td>
+      <td><div class="tip-mini">자동충전으로 처리된 내역이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E09</td>
+      <td><span class="target-name">결제 내역 영수증 "보기"</span><span class="target-loc">결제 내역 테이블 · 영수증 컬럼</span></td>
+      <td><div class="tip-mini">영수증 보기</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E10</td>
+      <td><span class="target-name">마이툰 진행률 표시 "32%"</span><span class="target-loc">마이툰 작품 카드</span></td>
+      <td><div class="tip-mini">24화까지 감상 · 전체 76화</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-no">미적용</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E11</td>
+      <td><span class="target-name">대여 만료 "D-2"</span><span class="target-loc">마이툰 · 대여 작품 카드</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">2026.05.21 자정에 만료돼요<br><span style="font-size:10px;color:rgba(240,238,233,.45);">소장하면 만료 없이 언제든 감상 가능</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-E12</td>
+      <td><span class="target-name">IE 엔딩 진행 "1/5"</span><span class="target-loc">마이툰 · 내 스토리 카드</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">달성 엔딩 1개 · 미달성 4개<br><span style="font-size:10px;color:rgba(240,238,233,.45);">다른 루트를 시작해 모두 수집해 보세요</span></div></td>
+      <td><span class="type-badge tb-rich">Rich</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ─── F. 설정 ─── -->
+<div class="area-bar ab-settings">⚙️ F. 설정 화면 <span class="ac">TT-F01 ~ 06 · 6개</span></div>
+<div class="case-table-wrap">
+<table class="case-table">
+  <thead><tr><th style="width:70px">ID</th><th style="width:150px">타겟</th><th>툴팁 내용</th><th style="width:64px">타입</th><th style="width:56px">방향</th><th style="width:72px">모바일</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="id-mono">TT-F01</td>
+      <td><span class="target-name">푸시 알림 토글</span><span class="target-loc">설정 · 알림 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">찜한 작품의 새 에피소드를<br>푸시로 알려드려요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-F02</td>
+      <td><span class="target-name">마케팅 알림 토글</span><span class="target-loc">설정 · 알림 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">이벤트·신작·프로모션 정보를<br>알려드려요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-F03</td>
+      <td><span class="target-name">야간 푸시 토글</span><span class="target-loc">설정 · 알림 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">별도 동의가 필요한 항목이에요<br><span style="font-size:10px;color:rgba(240,238,233,.45);">21:00 ~ 08:00 사이 알림을 받아요</span></div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-F04</td>
+      <td><span class="target-name">성인 콘텐츠 표시 토글</span><span class="target-loc">설정 · 콘텐츠 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">19세 이상 본인 인증 후<br>이용 가능한 기능이에요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-F05</td>
+      <td><span class="target-name">자동 스크롤 토글 (설정)</span><span class="target-loc">설정 · 뷰어 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">뷰어에서 페이지가 자동으로<br>아래로 스크롤돼요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-left">left</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+    <tr>
+      <td class="id-mono">TT-F06</td>
+      <td><span class="target-name">2단계 인증 설정 ⓘ</span><span class="target-loc">내 정보 관리 · 보안 섹션</span></td>
+      <td><div class="tip-mini" style="white-space:normal;">로그인 시 추가 인증을 요구해<br>계정을 더 안전하게 보호해요</div></td>
+      <td><span class="type-badge tb-simple">Simple</span></td>
+      <td><span class="dir-badge db-top">top</span></td>
+      <td><span class="mobile-badge mb-long">long-press</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+<!-- ═══ Ch.05 모바일 대응 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 05</div>
+  <div class="ch-title">모바일 대응 규칙</div>
+  <div class="ch-desc">터치 환경에서는 hover가 없습니다. 48개 케이스 중 34개는 모바일에서도 정보가 필요한 케이스라 long-press 또는 대체 방식을 적용합니다.</div>
+  <div class="mobile-grid">
+    <div class="mobile-card">
+      <div class="mobile-card-title">❌ 미적용 (14개)</div>
+      <div class="mobile-card-sub">탭 시 바로 액션이 실행되는 버튼은 long-press를 적용하면 오동작 가능성이 있어 툴팁을 제공하지 않습니다.</div>
+      <div class="mobile-card-example">찜하기, 공유, 알림 아이콘 (탭하면 즉시 실행)<br>GNB 아이콘들 (탭하면 화면 전환)<br>에피소드 가격, 랭킹 배지 등</div>
+    </div>
+    <div class="mobile-card">
+      <div class="mobile-card-title">⏱ Long-press (34개)</div>
+      <div class="mobile-card-sub">500ms long-press 시 툴팁 표시. 툴팁이 뜬 후 다른 영역 탭 시 소멸. 2,000ms 후 자동 소멸.</div>
+      <div class="mobile-card-example">포인트 잔액, 뱃지 설명, 통계 수치,<br>설정 토글 설명, IE 해금 가격 등<br>→ 탭 액션이 없거나 정보 확인이 중요한 케이스</div>
+    </div>
+    <div class="mobile-card">
+      <div class="mobile-card-title">🚫 설정 토글 주의</div>
+      <div class="mobile-card-sub">설정 화면의 토글은 탭 시 즉시 ON/OFF가 실행됩니다. long-press 500ms는 충분히 구별되므로 설정 항목에는 long-press 적용합니다.</div>
+      <div class="mobile-card-example">탭(즉시): 토글 ON/OFF 실행<br>long-press(500ms): 툴팁 표시<br>→ 두 인터랙션이 명확히 구분됨</div>
+    </div>
+    <div class="mobile-card">
+      <div class="mobile-card-title">📐 모바일 위치 규칙</div>
+      <div class="mobile-card-sub">모바일에서도 동일한 방향 로직 적용. 단, 뷰포트 너비가 좁으므로 max-width를 calc(100vw - 32px)로 제한합니다.</div>
+      <div class="mobile-card-example">모바일 max-width: calc(100vw - 32px)<br>화면 하단 요소: top 방향 우선<br>뷰어 내: 툴바 반대 방향 우선</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Ch.06 구현 가이드 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 06</div>
+  <div class="ch-title">구현 가이드</div>
+
+  <div class="code-block">
+<span class="cg">// ── Tooltip.tsx — 공통 컴포넌트 ──────────────</span>
+<span class="ck">interface</span> <span class="cf">TooltipProps</span> {
+  <span class="cp">content</span>: React.ReactNode;          <span class="cg">// Simple: string | Rich: JSX</span>
+  <span class="cp">placement</span>?: <span class="cs">'top'</span> | <span class="cs">'bottom'</span> | <span class="cs">'left'</span> | <span class="cs">'right'</span>;  <span class="cg">// default: 'top'</span>
+  <span class="cp">type</span>?: <span class="cs">'simple'</span> | <span class="cs">'rich'</span>;          <span class="cg">// default: 'simple'</span>
+  <span class="cp">delay</span>?: number;                    <span class="cg">// ms, default: 400</span>
+  <span class="cp">longPressMs</span>?: number;             <span class="cg">// mobile, default: 500</span>
+  <span class="cp">autoHideMs</span>?: number;              <span class="cg">// mobile auto-hide, default: 2000</span>
+  <span class="cp">children</span>: React.ReactNode;
+}
+
+<span class="cg">// ── 사용 예시 ─────────────────────────────────</span>
+
+<span class="cg">// Simple — 찜하기 아이콘 (TT-C01)</span>
+&lt;<span class="cf">Tooltip</span> content={isFav ? <span class="cs">"찜 해제"</span> : <span class="cs">"찜하기"</span>} placement=<span class="cs">"top"</span>&gt;
+  &lt;<span class="cf">IconButton</span> icon={isFav ? <span class="cs">"heart-filled"</span> : <span class="cs">"heart"</span>} onClick={toggleFav} /&gt;
+&lt;/<span class="cf">Tooltip</span>&gt;
+
+<span class="cg">// Rich — 포인트 잔액 (TT-A01)</span>
+&lt;<span class="cf">Tooltip</span>
+  type=<span class="cs">"rich"</span>
+  placement=<span class="cs">"bottom"</span>
+  content={
+    &lt;<span class="cf">RichTooltipContent</span>&gt;
+      &lt;<span class="cf">RichRow</span> label=<span class="cs">"PT 캐시"</span>  value=<span class="cs">`${cash.toLocaleString()}원`</span> /&gt;
+      &lt;<span class="cf">RichRow</span> label=<span class="cs">"PT 포인트"</span> value=<span class="cs">`${point.toLocaleString()}PT`</span> /&gt;
+      &lt;<span class="cf">RichDivider</span> /&gt;
+      &lt;<span class="cf">RichRow</span> label=<span class="cs">"합계"</span> value=<span class="cs">`${total.toLocaleString()}PT`</span> accent /&gt;
+      {expiringSoon &amp;&amp; &lt;<span class="cf">RichMuted</span>&gt;소멸 예정 {expire}PT · {expireDate}까지&lt;/<span class="cf">RichMuted</span>&gt;}
+    &lt;/<span class="cf">RichTooltipContent</span>&gt;
+  }
+&gt;
+  &lt;<span class="cf">PointBadge</span>&gt;{totalPt.toLocaleString()}P +&lt;/<span class="cf">PointBadge</span>&gt;
+&lt;/<span class="cf">Tooltip</span>&gt;
+
+<span class="cg">// ── 방향 자동 계산 (useTooltipPlacement) ──────</span>
+<span class="ck">function</span> <span class="cn">useTooltipPlacement</span>(<span class="cp">ref</span>, <span class="cp">preferred</span> = <span class="cs">'top'</span>) {
+  <span class="ck">const</span> [<span class="cp">placement</span>, <span class="cp">setPlacement</span>] = useState(preferred);
+
+  <span class="ck">useLayoutEffect</span>(() =&gt; {
+    <span class="ck">if</span> (!ref.current) <span class="ck">return</span>;
+    <span class="ck">const</span> { top, bottom, left, right } = ref.current.getBoundingClientRect();
+    <span class="ck">const</span> { innerHeight: vh, innerWidth: vw } = window;
+
+    <span class="ck">if</span> (preferred === <span class="cs">'top'</span> &amp;&amp; top &lt; <span class="cn">60</span>)    setPlacement(<span class="cs">'bottom'</span>);
+    <span class="ck">else if</span> (preferred === <span class="cs">'bottom'</span> &amp;&amp; bottom &gt; vh - <span class="cn">60</span>) setPlacement(<span class="cs">'top'</span>);
+    <span class="ck">else if</span> (right &gt; vw - <span class="cn">180</span>)              setPlacement(<span class="cs">'left'</span>);
+    <span class="ck">else</span>                                       setPlacement(preferred);
+  }, [ref, preferred]);
+
+  <span class="ck">return</span> placement;
+}
+  </div>
+</div>
+
+<!-- ═══ Ch.07 구현 체크리스트 ═══ -->
+<div class="chapter">
+  <div class="ch-label">Chapter 07</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[기반]</strong> Tooltip 공통 컴포넌트 구현 (Simple + Rich 두 타입, placement prop)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[기반]</strong> hover 400ms 딜레이 + 진입/퇴장 애니메이션 (opacity + scale)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[기반]</strong> useTooltipPlacement — 뷰포트 경계 감지 방향 자동 전환</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[기반]</strong> 모바일 long-press 500ms 트리거 + 2,000ms 자동 소멸</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[기반]</strong> max-width 220px, 모바일 calc(100vw - 32px) 반응형 처리</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[기반]</strong> Rich 툴팁 내 키-값 행, 구분선, 강조색, muted 텍스트 서브컴포넌트</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">07</td><td><strong>[기반]</strong> 접근성 — role="tooltip", aria-describedby 연결</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">08</td><td><strong>[A영역]</strong> TT-A01 포인트 잔액 — Rich 툴팁 (캐시/포인트/합계/소멸 예정)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">09</td><td><strong>[A영역]</strong> TT-A02~07 GNB 아이콘 6종 — 모두 bottom 방향 고정</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">10</td><td><strong>[B영역]</strong> TT-B01~03 랭킹 순위 변동 배지 3종 (▲/▼/—) — N 동적 삽입</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">11</td><td><strong>[B영역]</strong> TT-B05~10 썸네일 오버레이 뱃지 6종 (독점/UP/NEW/완결/19+/할인)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">12</td><td><strong>[C영역]</strong> TT-C04~05, TT-C12 통계 수치 Rich 툴팁 3종</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">13</td><td><strong>[C영역]</strong> TT-C06 D-N 카운트다운 — 실제 날짜 동적 삽입</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">14</td><td><strong>[C영역]</strong> TT-C07 IE 아이콘 툴팁 — 플레이툰 작품에만 적용</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">15</td><td><strong>[D영역]</strong> TT-D01~05 뷰어 툴바 아이콘 5종 — bottom 방향 고정</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">16</td><td><strong>[D영역]</strong> TT-D08 IE 해금 가격 — 실시간 잔액 동적 삽입</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">17</td><td><strong>[E영역]</strong> TT-E01 PT캐시/포인트 구분 Rich 툴팁</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">18</td><td><strong>[E영역]</strong> TT-E02 소멸 예정 포인트 — 날짜·금액 동적 삽입</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">19</td><td><strong>[E영역]</strong> TT-E11 대여 만료 D-N — 만료 날짜·시각 동적 삽입</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">20</td><td><strong>[F영역]</strong> TT-F01~06 설정 토글 6종 — left 방향, long-press 대응</td><td>FE</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">21</td><td><strong>[QA]</strong> 전체 48개 케이스 크롬/사파리/모바일 Safari/Chrome 교차 테스트</td><td>QA</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">22</td><td><strong>[QA]</strong> 화면 가장자리 경계 자동 방향 전환 시나리오 테스트</td><td>QA</td><td><span class="p2">P2</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">23</td><td><strong>[QA]</strong> 모달·바텀시트 열린 상태에서 z-index 충돌 여부 확인</td><td>FE+QA</td><td><span class="p2">P2</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 푸터 -->
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">Tooltip Specification v1.0 · Consumer Web · GAP-05 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+
+</body>
+</html>

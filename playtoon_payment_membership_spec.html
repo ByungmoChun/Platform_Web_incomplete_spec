@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Playtoon — 충전 완료 & 멤버십/구독권 UI 명세서 v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0B0A09;--white:#FFFFFF;
+  --brand:#5B4FE8;--brand-light:#EAE8FD;--brand-mid:#7C72EE;
+  --g50:#F7F6F4;--g100:#EEECE9;--g200:#DEDAD5;--g300:#C5C1BB;
+  --g400:#9A9690;--g500:#6B6763;--g600:#4F4D4A;--g700:#3D3B38;--g800:#2A2825;--g900:#1A1815;
+  --s-bg:#F0FDF4;--s-txt:#15803D;--s-bdr:#86EFAC;--s-ico:#22C55E;
+  --e-bg:#FEF2F2;--e-txt:#B91C1C;--e-bdr:#FCA5A5;
+  --w-bg:#FFFBEB;--w-txt:#92400E;--w-bdr:#FCD34D;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-2xl:28px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.05);
+  --font:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:var(--font);background:#F0EEE9;color:var(--g900);line-height:1.65;-webkit-font-smoothing:antialiased;}
+
+/* 커버 */
+.cover{background:var(--black);color:var(--white);padding:64px 56px 60px;position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(252,211,77,.12) 0%,transparent 65%);
+  top:-120px;right:-60px;pointer-events:none;}
+.cover-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;font-weight:500;}
+.cover-title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px;}
+.cover-title em{color:#FCD34D;font-style:normal;}
+.cover-desc{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;line-height:1.7;}
+.cover-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap;}
+.cstat{border-left:2px solid rgba(255,255,255,.1);padding-left:14px;}
+.cstat-num{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.cstat-num.a{color:#FCD34D;}.cstat-num.b{color:#A78BFA;}.cstat-num.c{color:#86EFAC;}
+.cstat-lbl{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;}
+.cover-chips{display:flex;gap:7px;margin-top:22px;flex-wrap:wrap;}
+.cchip{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.cchip.v{background:rgba(252,211,77,.1);border-color:rgba(252,211,77,.3);color:#FCD34D;}
+.cchip.p{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.3);color:#C4B5FD;}
+
+/* 레이아웃 */
+.page{max-width:1060px;margin:0 auto;padding:0 44px 100px;}
+.chapter{margin-top:56px;padding-top:28px;border-top:1.5px solid var(--g200);}
+.ch-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:6px;}
+.ch-title{font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--g900);margin-bottom:6px;}
+.ch-desc{font-size:13.5px;color:var(--g500);line-height:1.7;max-width:640px;}
+
+/* GAP 배너 */
+.gap-banner{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-lg);margin-top:40px;margin-bottom:16px;}
+.gb-25{background:var(--w-bg);border:.5px solid var(--w-bdr);}
+.gb-26{background:var(--brand-light);border:.5px solid #C4B5FD;}
+.gb-icon{font-size:22px;}
+.gb-content{flex:1;}
+.gb-id{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px;}
+.gb-id-25{color:var(--w-txt);}.gb-id-26{color:var(--brand);}
+.gb-name{font-size:16px;font-weight:800;color:var(--g900);}
+.gb-badge{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;}
+.gb-badge-25{background:var(--w-ico);color:#fff;}
+.gb-badge-26{background:var(--brand);color:#fff;}
+
+/* 충전 완료 화면 */
+.charge-complete{
+  background:var(--white);border-radius:var(--r-xl);
+  border:.5px solid var(--g100);overflow:hidden;max-width:360px;
+}
+.cc-topbar{
+  height:44px;background:var(--g900);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+}
+.cc-tb-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);}
+.cc-tb-x{font-size:16px;color:rgba(255,255,255,.5);}
+.cc-body{padding:28px 20px;text-align:center;}
+.cc-icon{font-size:48px;margin-bottom:12px;}
+.cc-amount{font-size:32px;font-weight:800;color:var(--g900);margin-bottom:4px;}
+.cc-amount span{font-size:18px;color:var(--brand);}
+.cc-bonus{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--s-bg);border:.5px solid var(--s-bdr);
+  border-radius:var(--r-sm);padding:5px 12px;
+  font-size:12px;font-weight:700;color:var(--s-txt);
+  margin-bottom:16px;
+}
+.cc-divider{height:.5px;background:var(--g100);margin:0 -20px 16px;}
+.cc-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;}
+.cc-row:last-child{margin-bottom:0;}
+.cc-row-label{color:var(--g500);}
+.cc-row-value{color:var(--g900);font-weight:600;}
+.cc-row-value.highlight{color:var(--brand);font-size:14px;font-weight:800;}
+.cc-ctas{display:flex;flex-direction:column;gap:8px;padding:0 20px 20px;}
+.cc-cta-primary{height:48px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-lg);font-size:14px;font-weight:700;cursor:pointer;}
+.cc-cta-secondary{height:44px;background:transparent;border:.5px solid var(--g200);border-radius:var(--r-lg);font-size:13px;font-weight:600;color:var(--g700);cursor:pointer;}
+
+/* 멤버십 플랜 카드 */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px;}
+.plan-card{
+  background:var(--white);border-radius:var(--r-xl);
+  border:1.5px solid var(--g200);padding:20px 16px;
+  position:relative;cursor:pointer;
+  transition:border-color .15s;
+}
+.plan-card.recommended{border-color:var(--brand);}
+.plan-card.current{border-color:var(--s-ico);}
+.plan-badge{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;white-space:nowrap;
+}
+.pb-recommended{background:var(--brand);color:#fff;}
+.pb-current{background:var(--s-ico);color:#fff;}
+.plan-name{font-size:15px;font-weight:800;color:var(--g900);text-align:center;margin-bottom:4px;margin-top:6px;}
+.plan-price{font-size:22px;font-weight:800;color:var(--g900);text-align:center;margin-bottom:2px;}
+.plan-price span{font-size:13px;font-weight:500;color:var(--g400);}
+.plan-desc{font-size:11px;color:var(--g500);text-align:center;margin-bottom:12px;line-height:1.5;}
+.plan-benefits{list-style:none;padding:0;margin-bottom:14px;}
+.plan-benefits li{font-size:12px;color:var(--g700);padding:3px 0;display:flex;align-items:center;gap:6px;}
+.plan-benefits li::before{content:'✓';color:var(--brand);font-weight:700;flex-shrink:0;}
+.plan-cta{
+  width:100%;height:40px;border-radius:var(--r-md);
+  font-size:13px;font-weight:700;cursor:pointer;border:none;
+}
+.pc-recommended{background:var(--brand);color:#fff;}
+.pc-secondary{background:var(--g100);color:var(--g700);}
+.pc-current{background:var(--s-bg);color:var(--s-txt);border:.5px solid var(--s-bdr);}
+
+/* 구독 상태 카드 */
+.sub-status-card{
+  background:var(--white);border-radius:var(--r-xl);border:.5px solid var(--g200);
+  padding:18px 20px;margin-top:16px;
+}
+.ssc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ssc-plan-name{font-size:16px;font-weight:800;color:var(--g900);}
+.ssc-status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.sss-active{background:var(--s-bg);color:var(--s-txt);}
+.sss-cancel{background:var(--w-bg);color:var(--w-txt);}
+.ssc-rows{display:flex;flex-direction:column;gap:8px;}
+.ssc-row{display:flex;justify-content:space-between;font-size:13px;}
+.ssc-label{color:var(--g500);}
+.ssc-value{color:var(--g900);font-weight:600;}
+.ssc-actions{display:flex;gap:8px;margin-top:14px;}
+.ssc-btn{flex:1;height:40px;border-radius:var(--r-md);font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.ssc-btn-cancel{background:var(--g100);color:var(--g700);}
+.ssc-btn-upgrade{background:var(--brand);color:#fff;}
+
+/* 비교 테이블 */
+.compare-table-wrap{overflow-x:auto;margin-top:16px;}
+.compare-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.compare-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 13px;text-align:center;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
+.compare-table th:first-child{text-align:left;}
+.compare-table td{padding:9px 13px;border-bottom:.5px solid var(--g100);color:var(--g700);text-align:center;vertical-align:middle;}
+.compare-table td:first-child{text-align:left;font-weight:600;color:var(--g900);}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table tr:hover td{background:var(--g50);}
+.ct-check{color:var(--s-ico);font-weight:700;}
+.ct-x{color:var(--g300);}
+.ct-highlight th{background:var(--brand);color:#fff;}
+
+/* 스펙 박스 */
+.spec-box{background:var(--white);border-radius:var(--r-lg);border:.5px solid var(--g200);border-left:3px solid var(--brand);padding:16px 18px;margin-top:16px;}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;}
+.spec-block{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;border:.5px solid var(--g100);}
+.spec-block-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+.spec-row{display:flex;gap:8px;align-items:baseline;margin-bottom:5px;}
+.spec-row:last-child{margin-bottom:0;}
+.sk{font-size:11px;color:var(--g400);min-width:72px;flex-shrink:0;font-weight:500;}
+.sv{font-size:12.5px;color:var(--g800);line-height:1.5;}
+.sv code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:1px 4px;border-radius:3px;color:var(--brand);}
+
+/* 2col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;}
+@media(max-width:680px){.two-col{grid-template-columns:1fr;}}
+.col-label{font-size:11px;font-weight:700;color:var(--g400);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px;}
+
+/* 체크리스트 */
+.check-table-wrap{margin-top:20px;overflow-x:auto;}
+.check-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white);border-radius:var(--r-lg);overflow:hidden;border:.5px solid var(--g100);}
+.check-table th{background:var(--g900);color:rgba(255,255,255,.8);padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;}
+.check-table td{padding:9px 14px;border-bottom:.5px solid var(--g100);color:var(--g700);line-height:1.5;}
+.check-table tr:last-child td{border-bottom:none;}
+.check-table tr:hover td{background:var(--g50);}
+.p0{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FEF2F2;color:#B91C1C;}
+.p1{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;background:#FFF7ED;color:#92400E;}
+
+.doc-footer{margin-top:72px;padding-top:24px;border-top:1.5px solid var(--g200);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:14px;font-weight:800;}
+.footer-logo em{color:var(--brand);font-style:normal;}
+.footer-info{font-size:11px;color:var(--g400);}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-eye">Playtoon · 마이페이지/계정 · UI Specification · v1.0</div>
+  <div class="cover-title">충전 완료 &<br><em>멤버십/구독권</em> UI 명세서</div>
+  <div class="cover-desc">PT 캐시 충전 완료 확인 화면(GAP-25)과 월정액 멤버십/구독권 가입·현황·혜택 비교 UI(GAP-26)를 하나의 결제 흐름 문서로 정의합니다.</div>
+  <div class="cover-stats">
+    <div class="cstat"><div class="cstat-num a">3</div><div class="cstat-lbl">충전 완료 CTA</div></div>
+    <div class="cstat"><div class="cstat-num b">3</div><div class="cstat-lbl">멤버십 플랜</div></div>
+    <div class="cstat"><div class="cstat-num c">2</div><div class="cstat-lbl">구독 상태</div></div>
+  </div>
+  <div class="cover-chips">
+    <span class="cchip v">GAP-25 · P1 · 충전 완료 확인</span>
+    <span class="cchip p">GAP-26 · P1 · 멤버십/구독권 UI</span>
+    <span class="cchip">결제 흐름 · 마이페이지 연동</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ═══ GAP-25 충전 완료 확인 화면 ═══ -->
+<div class="gap-banner gb-25">
+  <div class="gb-icon">🪙</div>
+  <div class="gb-content">
+    <div class="gb-id gb-id-25">GAP-25 · PT 충전 완료 확인 화면</div>
+    <div class="gb-name">PT 캐시 충전 완료 확인</div>
+    <div class="gb-desc">PG 결제 완료 후 표시되는 전용 화면 — 충전 금액·보너스·잔액·이후 행동 CTA 포함</div>
+  </div>
+  <span class="gb-badge gb-badge-25">P1</span>
+</div>
+
+<div class="chapter">
+  <div class="ch-label">Chapter 01 · GAP-25</div>
+  <div class="ch-title">충전 완료 확인 화면 명세</div>
+
+  <div class="two-col">
+    <div>
+      <div class="col-label">충전 완료 화면 — 렌더링</div>
+      <div class="charge-complete">
+        <div class="cc-topbar">
+          <span class="cc-tb-title">충전 완료</span>
+          <span class="cc-tb-x">✕</span>
+        </div>
+        <div class="cc-body">
+          <div class="cc-icon">🎉</div>
+          <div class="cc-amount"><span>+</span>10,000 PT</div>
+          <div class="cc-bonus">
+            <span>🎁</span>
+            <span>보너스 +500 PT 추가 적립!</span>
+          </div>
+          <div class="cc-divider"></div>
+          <div class="cc-row">
+            <span class="cc-row-label">결제 금액</span>
+            <span class="cc-row-value">₩ 11,000</span>
+          </div>
+          <div class="cc-row">
+            <span class="cc-row-label">충전 PT</span>
+            <span class="cc-row-value">10,000 PT</span>
+          </div>
+          <div class="cc-row">
+            <span class="cc-row-label">보너스 PT</span>
+            <span class="cc-row-value" style="color:var(--s-ico);">+500 PT</span>
+          </div>
+          <div class="cc-row" style="padding-top:8px;border-top:.5px solid var(--g100);margin-top:4px;">
+            <span class="cc-row-label">현재 잔액</span>
+            <span class="cc-row-value highlight">12,340 PT</span>
+          </div>
+        </div>
+        <div class="cc-ctas">
+          <button class="cc-cta-primary">작품 보러 가기</button>
+          <button class="cc-cta-secondary">충전 내역 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="spec-block">
+        <div class="spec-block-title">화면 구성 요소</div>
+        <div class="spec-row"><span class="sk">아이콘</span><span class="sv">🎉 48px, 입장 bounce 애니메이션</span></div>
+        <div class="spec-row"><span class="sk">충전량</span><span class="sv">「+N,000 PT」 32px, weight 800</span></div>
+        <div class="spec-row"><span class="sk">보너스 배지</span><span class="sv">🎁 s-bg 배너 (보너스 있을 때만)</span></div>
+        <div class="spec-row"><span class="sk">결제 정보</span><span class="sv">결제금액 / 충전PT / 보너스PT</span></div>
+        <div class="spec-row"><span class="sk">잔액</span><span class="sv">「현재 잔액 N PT」 brand, 14px, w800</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">CTA 버튼</div>
+        <div class="spec-row"><span class="sk">Primary</span><span class="sv">「작품 보러 가기」 → 홈 이동</span></div>
+        <div class="spec-row"><span class="sk">Secondary</span><span class="sv">「충전 내역 보기」 → 마이페이지 이용내역</span></div>
+        <div class="spec-row"><span class="sk">✕ 닫기</span><span class="sv">이전 화면으로 복귀 (충전 진입 위치)</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">결제 방식별 분기</div>
+        <div class="spec-row"><span class="sk">즉시 결제</span><span class="sv">PG 완료 → 즉시 이 화면 표시</span></div>
+        <div class="spec-row"><span class="sk">가상계좌</span><span class="sv">「입금 대기 중」 안내 + 계좌 정보</span></div>
+        <div class="spec-row"><span class="sk">자동충전 설정</span><span class="sv">「자동충전이 설정되었습니다」 확인 화면</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GAP-26 멤버십/구독권 UI ═══ -->
+<div class="gap-banner gb-26">
+  <div class="gb-icon">👑</div>
+  <div class="gb-content">
+    <div class="gb-id gb-id-26">GAP-26 · 멤버십/구독권 UI</div>
+    <div class="gb-name">멤버십 / 구독권 UI</div>
+    <div class="gb-desc">월정액 플랜 가입·현황·혜택 비교 테이블·해지 플로우 전체를 정의합니다</div>
+  </div>
+  <span class="gb-badge gb-badge-26">P1</span>
+</div>
+
+<div class="chapter">
+  <div class="ch-label">Chapter 02 · GAP-26</div>
+  <div class="ch-title">멤버십 플랜 비교 & 가입 UI</div>
+  <div class="ch-desc">마이페이지 또는 PT 충전 화면에서 「구독권」 탭 진입 시 표시됩니다. 3가지 플랜의 혜택을 비교하고 가입할 수 있습니다.</div>
+
+  <!-- 플랜 카드 목업 -->
+  <div style="margin-top:20px;">
+    <div class="col-label">플랜 선택 카드 — 렌더링</div>
+    <div class="plan-grid">
+      <!-- Free -->
+      <div class="plan-card">
+        <div class="plan-name">무료</div>
+        <div class="plan-price">₩0<span>/월</span></div>
+        <div class="plan-desc">기본 감상 무제한</div>
+        <ul class="plan-benefits">
+          <li>무료 회차 무제한</li>
+          <li>댓글·포토댓글</li>
+          <li>출석 PT 적립</li>
+        </ul>
+        <button class="plan-cta pc-current" disabled>현재 플랜</button>
+      </div>
+      <!-- Standard -->
+      <div class="plan-card recommended">
+        <span class="plan-badge pb-recommended">⭐ 추천</span>
+        <div class="plan-name">스탠다드</div>
+        <div class="plan-price">₩4,900<span>/월</span></div>
+        <div class="plan-desc">매월 자동 PT 충전</div>
+        <ul class="plan-benefits">
+          <li>무료 포함 모든 혜택</li>
+          <li>월 5,000 PT 자동 지급</li>
+          <li>광고 없는 뷰어</li>
+          <li>신작 우선 알림</li>
+        </ul>
+        <button class="plan-cta pc-recommended">가입하기</button>
+      </div>
+      <!-- Premium -->
+      <div class="plan-card">
+        <div class="plan-name">프리미엄</div>
+        <div class="plan-price">₩9,900<span>/월</span></div>
+        <div class="plan-desc">독점 혜택 + 대량 PT</div>
+        <ul class="plan-benefits">
+          <li>스탠다드 포함 모든 혜택</li>
+          <li>월 12,000 PT 자동 지급</li>
+          <li>IE 해금 쿠폰 월 3장</li>
+          <li>독점 작가 미리보기</li>
+          <li>전용 고객지원</li>
+        </ul>
+        <button class="plan-cta pc-secondary">가입하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 혜택 비교 테이블 -->
+  <div class="compare-table-wrap">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>혜택</th>
+          <th>무료</th>
+          <th class="ct-highlight">스탠다드</th>
+          <th>프리미엄</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>월 자동 PT</td><td class="ct-x">—</td><td>5,000 PT</td><td>12,000 PT</td></tr>
+        <tr><td>광고 없는 뷰어</td><td class="ct-x">✕</td><td class="ct-check">✓</td><td class="ct-check">✓</td></tr>
+        <tr><td>신작 우선 알림</td><td class="ct-x">✕</td><td class="ct-check">✓</td><td class="ct-check">✓</td></tr>
+        <tr><td>IE 해금 쿠폰</td><td class="ct-x">✕</td><td class="ct-x">✕</td><td>월 3장</td></tr>
+        <tr><td>독점 미리보기</td><td class="ct-x">✕</td><td class="ct-x">✕</td><td class="ct-check">✓</td></tr>
+        <tr><td>전용 고객지원</td><td class="ct-x">✕</td><td class="ct-x">✕</td><td class="ct-check">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="chapter">
+  <div class="ch-label">Chapter 03 · GAP-26</div>
+  <div class="ch-title">구독 현황 & 관리 UI</div>
+  <div class="ch-desc">이미 구독 중인 사용자가 마이페이지에서 보는 구독 현황 카드와 해지/업그레이드 플로우입니다.</div>
+
+  <div class="two-col">
+    <div>
+      <div class="col-label">구독 현황 카드 — 구독 중</div>
+      <div class="sub-status-card">
+        <div class="ssc-header">
+          <div>
+            <div class="ssc-plan-name">👑 스탠다드</div>
+            <div style="font-size:12px;color:var(--g400);margin-top:2px;">월정액 구독 중</div>
+          </div>
+          <span class="ssc-status sss-active">이용 중</span>
+        </div>
+        <div class="ssc-rows">
+          <div class="ssc-row">
+            <span class="ssc-label">다음 결제일</span>
+            <span class="ssc-value">2026.06.20</span>
+          </div>
+          <div class="ssc-row">
+            <span class="ssc-label">결제 금액</span>
+            <span class="ssc-value">₩4,900 / 월</span>
+          </div>
+          <div class="ssc-row">
+            <span class="ssc-label">이번 달 지급 PT</span>
+            <span class="ssc-value" style="color:var(--brand);">5,000 PT 지급됨</span>
+          </div>
+        </div>
+        <div class="ssc-actions">
+          <button class="ssc-btn ssc-btn-cancel">해지 신청</button>
+          <button class="ssc-btn ssc-btn-upgrade">프리미엄 업그레이드</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="col-label">구독 현황 카드 — 해지 예약</div>
+        <div class="sub-status-card">
+          <div class="ssc-header">
+            <div>
+              <div class="ssc-plan-name">👑 스탠다드</div>
+              <div style="font-size:12px;color:var(--w-txt);margin-top:2px;">2026.06.20 해지 예정</div>
+            </div>
+            <span class="ssc-status sss-cancel">해지 예약</span>
+          </div>
+          <div class="ssc-rows">
+            <div class="ssc-row">
+              <span class="ssc-label">혜택 종료일</span>
+              <span class="ssc-value" style="color:var(--w-txt);">2026.06.19 자정</span>
+            </div>
+          </div>
+          <div class="ssc-actions">
+            <button class="ssc-btn ssc-btn-upgrade" style="background:var(--s-ico);">해지 취소 (계속 이용)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;justify-content:flex-start;">
+      <div class="spec-block">
+        <div class="spec-block-title">구독 현황 카드 상태 2종</div>
+        <div class="spec-row"><span class="sk">이용 중</span><span class="sv">플랜명 + 다음결제일 + 지급PT + 해지/업그레이드</span></div>
+        <div class="spec-row"><span class="sk">해지 예약</span><span class="sv">주황 경고 색 + 혜택 종료일 + 「해지 취소」 CTA</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">해지 플로우</div>
+        <div class="spec-row"><span class="sk">「해지 신청」</span><span class="sv">확인 바텀시트 표시</span></div>
+        <div class="spec-row"><span class="sk">확인 내용</span><span class="sv">「N월 N일까지 혜택 유지 후 종료」 안내</span></div>
+        <div class="spec-row"><span class="sk">즉시 해지 없음</span><span class="sv">현재 기간 만료 후 자동 종료</span></div>
+        <div class="spec-row"><span class="sk">해지 취소</span><span class="sv">다음 결제일 전까지 취소 가능</span></div>
+      </div>
+      <div class="spec-block">
+        <div class="spec-block-title">플랜 전환</div>
+        <div class="spec-row"><span class="sk">업그레이드</span><span class="sv">즉시 적용 (차액 일할 계산)</span></div>
+        <div class="spec-row"><span class="sk">다운그레이드</span><span class="sv">다음 결제 주기부터 적용</span></div>
+        <div class="spec-row"><span class="sk">결제 수단</span><span class="sv">등록된 카드 자동 결제 (변경 가능)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ch.04 구현 체크리스트 -->
+<div class="chapter">
+  <div class="ch-label">Chapter 04</div>
+  <div class="ch-title">구현 체크리스트</div>
+  <div class="check-table-wrap">
+    <table class="check-table">
+      <thead><tr><th style="width:36px">#</th><th>항목</th><th style="width:60px">담당</th><th style="width:72px">우선순위</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--mono);font-size:10px;">01</td><td><strong>[GAP-25]</strong> PG 결제 완료 콜백 → 충전 완료 화면 라우팅</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">02</td><td><strong>[GAP-25]</strong> 충전량·보너스·잔액 실시간 API 반영</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">03</td><td><strong>[GAP-25]</strong> 보너스 PT 배지 조건부 표시 (보너스 없으면 숨김)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">04</td><td><strong>[GAP-25]</strong> 「작품 보러 가기」→ 홈 / 「충전 내역」→ 마이페이지 이용내역</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">05</td><td><strong>[GAP-25]</strong> 가상계좌 결제 시 「입금 대기 중」 분기 화면</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">06</td><td><strong>[GAP-26]</strong> 멤버십 플랜 3종 카드 — 혜택 비교 테이블 포함</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">07</td><td><strong>[GAP-26]</strong> 현재 플랜 카드 강조 (border + 「현재 플랜」 배지)</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">08</td><td><strong>[GAP-26]</strong> 구독 현황 카드 — 이용 중 / 해지 예약 2가지 상태</td><td>FE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">09</td><td><strong>[GAP-26]</strong> 해지 신청 → 확인 바텀시트 → 해지 예약 상태로 전환</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">10</td><td><strong>[GAP-26]</strong> 해지 취소 → 즉시 「이용 중」 상태 복귀</td><td>FE+BE</td><td><span class="p1">P1</span></td></tr>
+        <tr><td style="font-family:var(--mono);font-size:10px;">11</td><td><strong>[GAP-26]</strong> 플랜 업그레이드 시 차액 일할 계산 + 즉시 적용</td><td>BE</td><td><span class="p1">P1</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="footer-logo">PLAY<em>TOON</em></div>
+  <div class="footer-info">충전 완료 & 멤버십/구독권 UI 명세서 v1.0 · 마이페이지/계정 · GAP-25+26 · 2026.05 · Internal Use Only</div>
+</div>
+</div>
+</body>
+</html>
